@@ -1,0 +1,103 @@
+/* 
+ * PRODUCTION TAB STYLES (New Production Tab)
+ * Dark cards, bigger text, no +1 button.
+ */
+
+.production-new .machine-card {
+  background: #0f172a;
+  color: #e5e7eb;
+  border-radius: 12px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+  padding: 20px;
+  border: 1px solid #1f2937;
+  transition: all 0.25s ease;
+}
+
+.production-new .machine-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+}
+
+.production-new .machine-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.production-new .machine-name {
+  font-size: 28px;
+  font-weight: 800;
+  color: #e2e8f0;
+}
+
+.production-new .machine-header .status {
+  font-size: 14px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+.production-new .machine-header .status.idle {
+  background: rgba(148, 163, 184, 0.15);
+  color: #cbd5e1;
+}
+
+.production-new .machine-header .status.running {
+  background: rgba(59, 130, 246, 0.15);
+  color: #bfdbfe;
+}
+
+.production-new .machine-header .status.maintenance {
+  background: rgba(251, 191, 36, 0.15);
+  color: #fbbf24;
+}
+
+.production-new .production-input label {
+  font-weight: 700;
+  color: #e2e8f0;
+  font-size: 1.69em;
+}
+
+.production-new .production-input input {
+  background: #0b1224;
+  border: 1px solid #1e293b;
+  border-radius: 10px;
+  padding: 14px 16px;
+  font-size: 23px;
+  width: 100%;
+  color: #e5e7eb;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.production-new .production-input input:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+}
+
+.production-new .prod-action-btn {
+  padding: 16px 18px;
+  border-radius: 10px;
+  border: none;
+  background: #dc2626 !important;
+  color: #fff;
+  font-weight: 800;
+  font-size: 23px;
+  cursor: pointer;
+  transition: transform 0.1s ease, box-shadow 0.2s ease;
+}
+
+.production-new .prod-action-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(220, 38, 38, 0.25);
+}
+
+.production-new .prod-action-btn.secondary {
+  background: #991b1b !important;
+  color: #fee2e2;
+}
+
+.production-new .prod-action-btn.ghost {
+  background: transparent;
+  color: #fecdd3;
+  border: 1px solid #7f1d1d;
+}

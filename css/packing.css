@@ -1,0 +1,265 @@
+/* Packing Tab Specific Styles */
+
+/* Fix for Pending Orders Table Visibility - STRICT BLACK TEXT */
+#pending-orders-list {
+    color: #000000 !important;
+}
+
+#pending-orders-list table,
+#pending-orders-list tbody,
+#pending-orders-list tr,
+#pending-orders-list td,
+#pending-orders-list th,
+#pending-orders-list span,
+#pending-orders-list div {
+    color: #000000 !important;
+}
+
+/* Ensure inputs are also clearly visible */
+#pending-orders-list input {
+    color: #000000 !important;
+    background-color: #ffffff !important;
+    border: 1px solid #ccc !important;
+}
+
+/* =========================================
+   MOBILE OPTIMIZATIONS (Max Width 768px)
+   ========================================= */
+@media screen and (max-width: 768px) {
+
+    /* Remove "Outer Blue Box" / Container Styles */
+    #packing .pending-orders-card {
+        background: transparent !important;
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    /* Hide the Header Text to save space as requested */
+    #packing .pending-orders-card>div:first-child {
+        display: none !important;
+    }
+
+    /* Force Table to behave like a List of Cards */
+    #pending-orders-list table,
+    #pending-orders-list thead,
+    #pending-orders-list tbody,
+    #pending-orders-list th,
+    #pending-orders-list td,
+    #pending-orders-list tr {
+        display: block;
+    }
+
+    /* Hide Table Headers */
+    #pending-orders-list thead tr {
+        position: absolute;
+        top: -9999px;
+        left: -9999px;
+    }
+
+    /* Card Style for Rows - COMPACT */
+    #pending-orders-list tr {
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        /* Slightly smaller radius */
+        margin-bottom: 8px !important;
+        /* Reduce gap */
+        background-color: #ffffff;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+        /* Lighter shadow */
+        padding: 6px !important;
+        /* Reduced padding */
+    }
+
+    /* Cell Styles - COMPACT FLEX (NO WRAP) */
+    #pending-orders-list td {
+        border: none;
+        border-bottom: 1px solid #f0f0f0;
+        position: relative;
+        padding-left: 0;
+        padding-right: 0;
+        padding: 4px 0 !important;
+
+        /* Flex Row Layout */
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        /* PREVENT WRAPPING */
+        justify-content: flex-start !important;
+        align-items: flex-start !important;
+        /* Top align */
+
+        text-align: left !important;
+        min-height: 24px !important;
+        width: 100% !important;
+        box-sizing: border-box;
+        font-size: 13px !important;
+    }
+
+    #pending-orders-list td:before {
+        content: attr(data-label);
+        font-weight: 700;
+        color: #444;
+        text-align: left;
+
+        /* Fixed Width Column */
+        flex: 0 0 90px !important;
+        min-width: 90px !important;
+        width: 90px !important;
+        margin-right: 5px;
+
+        padding-right: 5px;
+        text-transform: uppercase;
+        font-size: 0.85em;
+        letter-spacing: 0.3px;
+        box-sizing: border-box;
+        word-wrap: break-word;
+    }
+
+    #pending-orders-list .cell-value {
+        text-align: left !important;
+
+        /* Flexible Column */
+        flex: 1 1 auto !important;
+        width: 0 !important;
+        /* Force text wrap inside flex item */
+
+        word-break: break-word;
+        overflow-wrap: break-word;
+        white-space: normal !important;
+
+        color: #000;
+        font-weight: 500;
+        padding-left: 0px;
+        box-sizing: border-box;
+    }
+
+    /* Remove border from last item */
+    #pending-orders-list td:last-child {
+        border-bottom: 0;
+    }
+
+    /* Specific Cell Adjustments */
+
+    /* Remarks Input - Block & Compact */
+    #pending-orders-list td[data-label="Remarks"] {
+        display: block !important;
+        /* Force block flow */
+        height: auto !important;
+        padding-bottom: 8px !important;
+        text-align: left;
+        /* Reset alignment */
+    }
+
+    #pending-orders-list td[data-label="Remarks"]:before {
+        display: block;
+        margin-bottom: 2px;
+        /* Minimal gap */
+        width: 100%;
+        max-width: 100%;
+        flex: none;
+    }
+
+    #pending-orders-list td[data-label="Remarks"] input {
+        width: 100% !important;
+        padding: 6px 8px !important;
+        /* Compact padding */
+        font-size: 13px !important;
+        /* Match overall size */
+        /* Avoid iOS zoom */
+        display: block;
+        margin-top: 2px;
+        box-sizing: border-box;
+        background-color: #ffffff !important;
+        color: #000000 !important;
+        border: 1px solid #ccc !important;
+        appearance: none;
+        -webkit-appearance: none;
+        /* Remove iOS styles */
+        border-radius: 4px;
+        height: 36px !important;
+        /* Reduced height */
+    }
+
+    /* Done Button - Compact */
+    #pending-orders-list td[data-label="Done"] {
+        display: flex !important;
+        justify-content: center;
+        padding-top: 8px !important;
+        padding-bottom: 0px !important;
+        background-color: transparent !important;
+        /* Remove grey bg */
+        margin: 5px 0 0 0 !important;
+        /* Reset margins */
+        /* Stretch to edges of card */
+        border-radius: 0;
+        border-top: 1px solid #eee;
+    }
+
+    #pending-orders-list td[data-label="Done"]:before {
+        display: none;
+    }
+
+    #pending-orders-list td[data-label="Done"] button {
+        width: 100%;
+        padding: 10px !important;
+        /* Compact button */
+        font-size: 14px !important;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    /* Fix Priority Overlap by ensuring it flexes properly */
+    #pending-orders-list td[data-label="Priority"] {
+        justify-content: flex-start !important;
+        align-items: center;
+        width: 100% !important;
+    }
+
+    #pending-orders-list td[data-label="Priority"] .cell-value {
+        text-align: left !important;
+        flex: 1;
+        display: flex;
+        justify-content: flex-start;
+    }
+
+    /* Customer Name - Header Style Compact */
+    #pending-orders-list td[data-label="Customer"] {
+        background-color: #f4f4f4;
+        /* Slightly lighter */
+        margin: -6px -6px 8px -6px;
+        /* MATCH PADDING OF TR EXACTLY */
+        padding: 8px 12px;
+        border-bottom: 1px solid #ddd;
+        border-radius: 8px 8px 0 0;
+        justify-content: space-between !important;
+        align-items: flex-start;
+        /* Allow name to wrap naturally */
+    }
+
+    #pending-orders-list td[data-label="Customer"]:before {
+        /* Keep label for consistency but make it small */
+        font-size: 0.75em;
+        color: #666;
+        font-weight: normal;
+        flex: 0 0 auto;
+        margin-right: 10px;
+        max-width: fit-content;
+    }
+
+    #pending-orders-list td[data-label="Customer"] .cell-value {
+        font-weight: 700;
+        font-size: 1.1em;
+        /* Keep customer name readable */
+        text-align: right !important;
+        /* Customer name stays right for header feel */
+        flex: 1;
+        color: #222 !important;
+    }
+
+    /* Priority Badge */
+    #pending-orders-list td[data-label="Priority"] {
+        justify-content: space-between;
+    }
+}

@@ -1,0 +1,591 @@
+/* 
+ * ==========================================================================
+ * FACTORY BOOK: ULTRA-PREMIUM THEME ENGINE
+ * "Luminous Clarity" Design Language
+ * ==========================================================================
+ */
+
+:root {
+    /* --- Modern Color System --- */
+    --p-bg: #F0F2F5;
+    /* Deep Matte Light */
+    --p-surface: #FFFFFF;
+    --p-surface-transparent: rgba(255, 255, 255, 0.7);
+    --p-text-main: #111827;
+    /* Cool Black */
+    --p-text-muted: #6B7280;
+
+    /* --- Branded Gradients --- */
+    --brand-gradient: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
+    /* Electric Blue */
+    --brand-gradient-hover: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+    --success-gradient: linear-gradient(135deg, #10B981 0%, #059669 100%);
+    --danger-gradient: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+
+    /* --- Shadows (Depth) --- */
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    --shadow-glow: 0 0 20px rgba(59, 130, 246, 0.15);
+    /* Blue subtle glow */
+
+    /* --- Shapes --- */
+    --radius-xl: 20px;
+    --radius-lg: 16px;
+    --radius-md: 12px;
+
+    /* --- Fonts --- */
+    --font-heading: 'Outfit', sans-serif;
+    --font-body: 'Inter', sans-serif;
+}
+
+/* =========================================
+   GLOBAL RESET & ATMOSPHERE
+   ========================================= */
+body {
+    background-color: var(--p-bg);
+    background-image:
+        radial-gradient(at 0% 0%, rgba(59, 130, 246, 0.08) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(16, 185, 129, 0.08) 0px, transparent 50%);
+    color: var(--p-text-main);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.6;
+}
+
+/* Scrollbar Styling */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #CBD5E1;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #94A3B8;
+}
+
+/* Typography Overrides */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.box-title,
+.modal-header {
+    font-family: var(--font-heading) !important;
+    letter-spacing: -0.02em;
+    font-weight: 700 !important;
+    color: var(--p-text-main);
+}
+
+/* =========================================
+   TAB & SUBTAB LAYOUT
+   ========================================= */
+/* (Tab layout rules moved back to factory.css to mirror original structure) */
+
+/* =========================================
+   COMPONENT: GLASS CARDS
+   ========================================= */
+.card,
+.form-container,
+.dashboard-card,
+.machine-card,
+.subtab-content {
+    background: var(--p-surface-transparent) !important;
+    backdrop-filter: blur(20px) !important;
+    -webkit-backdrop-filter: blur(20px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.8) !important;
+    border-radius: var(--radius-xl) !important;
+    box-shadow: var(--shadow-md) !important;
+    padding: 32px !important;
+    margin-bottom: 24px !important;
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease !important;
+}
+
+.card:hover,
+.dashboard-card:hover,
+.machine-card:hover {
+    transform: translateY(-5px) scale(1.005) !important;
+    box-shadow: var(--shadow-lg), var(--shadow-glow) !important;
+    background: rgba(255, 255, 255, 0.85) !important;
+    z-index: 2;
+}
+
+/* =========================================
+   COMPONENT: INPUTS & FORMS
+   ========================================= */
+input,
+select,
+textarea {
+    background: #FFFFFF !important;
+    border: 1px solid #E2E8F0 !important;
+    border-radius: var(--radius-md) !important;
+    padding: 12px 16px !important;
+    height: 48px !important;
+    /* Larger hit area */
+    font-family: var(--font-body) !important;
+    font-size: 15px !important;
+    color: var(--p-text-main) !important;
+    transition: all 0.2s ease !important;
+    box-shadow: var(--shadow-sm) !important;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: #3B82F6 !important;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15) !important;
+    outline: none !important;
+    transform: translateY(-1px);
+}
+
+label {
+    text-transform: uppercase;
+    font-size: 0.75rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.05em;
+    color: var(--p-text-muted) !important;
+    margin-bottom: 8px !important;
+    margin-left: 2px;
+}
+
+/* =========================================
+   COMPONENT: GRADIENT BUTTONS
+   ========================================= */
+button,
+.btn {
+    background: var(--brand-gradient) !important;
+    border: none !important;
+    color: white !important;
+    font-weight: 600 !important;
+    font-size: 15px !important;
+    padding: 0 28px !important;
+    height: 48px !important;
+    border-radius: var(--radius-md) !important;
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3) !important;
+    letter-spacing: 0.01em;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Shine effect on hover */
+button::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: 0.5s;
+}
+
+button:hover::after {
+    left: 100%;
+}
+
+button:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 8px 16px rgba(59, 130, 246, 0.4) !important;
+    background: var(--brand-gradient-hover) !important;
+}
+
+button:active {
+    transform: scale(0.96) !important;
+}
+
+button.danger {
+    background: var(--danger-gradient) !important;
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3) !important;
+}
+
+button.success {
+    background: var(--success-gradient) !important;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3) !important;
+}
+
+/* =========================================
+   COMPONENT: FLOATING TABLE ROWS
+   ========================================= */
+table {
+    border-collapse: separate !important;
+    /* Allow spacing between rows */
+    border-spacing: 0 8px !important;
+    /* Vertical gap */
+    width: 100%;
+}
+
+thead th {
+    background: transparent !important;
+    font-family: var(--font-heading) !important;
+    font-weight: 700 !important;
+    color: var(--p-text-muted) !important;
+    text-transform: uppercase;
+    font-size: 0.75rem !important;
+    letter-spacing: 0.05em;
+    padding: 0 20px 10px 20px !important;
+    border: none !important;
+}
+
+tbody tr {
+    background: #FFFFFF !important;
+    box-shadow: var(--shadow-sm) !important;
+    transition: all 0.2s ease !important;
+}
+
+tbody tr td {
+    border: none !important;
+    padding: 16px 20px !important;
+    /* Thick rows */
+    background: transparent !important;
+    /* Inherit from TR */
+    vertical-align: middle;
+}
+
+/* Rounded Ends for Rows */
+tbody tr td:first-child {
+    border-top-left-radius: var(--radius-md);
+    border-bottom-left-radius: var(--radius-md);
+}
+
+tbody tr td:last-child {
+    border-top-right-radius: var(--radius-md);
+    border-bottom-right-radius: var(--radius-md);
+}
+
+/* Hover Effect for Rows */
+tbody tr:hover {
+    transform: scale(1.005) !important;
+    box-shadow: var(--shadow-md) !important;
+    position: relative;
+    z-index: 5;
+    background: #F8FAFC !important;
+}
+
+/* Footer Totals Row */
+tfoot td {
+    background: transparent !important;
+    font-weight: 700 !important;
+    padding: 20px !important;
+    font-size: 1.1rem;
+    color: var(--p-text-main);
+    border-top: 2px dashed #E2E8F0 !important;
+}
+
+/* =========================================
+   NAVIGATION & TABS
+   ========================================= */
+/* Transform Standard Buttons into "Pills" for navigation */
+.tab-nav {
+    display: flex;
+    gap: 12px;
+    background: rgba(255, 255, 255, 0.5);
+    padding: 8px;
+    border-radius: var(--radius-xl);
+    backdrop-filter: blur(10px);
+    margin-bottom: 24px;
+    overflow-x: auto;
+}
+
+.tab-btn {
+    background: transparent !important;
+    color: var(--p-text-muted) !important;
+    box-shadow: none !important;
+    border-radius: var(--radius-lg) !important;
+    padding: 0 20px !important;
+    height: 40px !important;
+}
+
+.tab-btn.active,
+.tab-btn:hover {
+    background: #FFFFFF !important;
+    color: var(--p-text-main) !important;
+    box-shadow: var(--shadow-sm) !important;
+    transform: none !important;
+}
+
+.tab-btn.active {
+    font-weight: 700 !important;
+    color: #2563EB !important;
+}
+
+/* =========================================
+   UTILITIES & MOBILE
+   ========================================= */
+.currency {
+    font-family: 'JetBrains Mono', 'Courier New', monospace;
+    font-weight: 600;
+    color: #059669;
+    /* Money Green */
+}
+
+@media (max-width: 768px) {
+
+    .card,
+    .form-container {
+        padding: 20px !important;
+    }
+
+    /* Stack inputs on mobile */
+    .form-row {
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    /* Optimize Table for Mobile Reading */
+    td {
+        padding: 12px !important;
+        font-size: 14px !important;
+    }
+
+    /* Sticky Header fix for glass */
+    thead th {
+        backdrop-filter: blur(20px);
+        background: rgba(240, 242, 245, 0.9) !important;
+        position: sticky;
+        top: 0;
+        z-index: 50;
+    }
+}
+
+/* =========================================
+   CRITICAL LAYOUT FIXES (Overrides everything)
+   ========================================= */
+@media (min-width: 1025px) {
+    .container {
+        display: block !important;
+        position: relative !important;
+        width: 100% !important;
+        min-height: 100vh !important;
+    }
+
+    .sidebar {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        height: 100vh !important;
+        z-index: 1000;
+        /* Removed !important to allow mobile override */
+    }
+
+    .main-content {
+        margin-left: 250px !important;
+        width: auto !important;
+        /* Reset max-width to allow full bleed of background, content centers itself */
+        max-width: none !important;
+        margin-right: 0 !important;
+        padding: 40px !important;
+        position: relative !important;
+        display: block !important;
+        overflow-x: hidden !important;
+    }
+
+    /* True Center Stage for Content */
+    .tab-content,
+    .dashboard-cards,
+    .report-filters,
+    .invoice-search {
+        max-width: 1400px !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
+    }
+
+
+}
+
+/* Large Screens Override */
+@media (min-width: 1366px) {
+    .sidebar {
+        width: 250px !important;
+    }
+
+    .main-content {
+        margin-left: 250px !important;
+    }
+}
+
+/* Medium Screens Override */
+@media (min-width: 1025px) and (max-width: 1365px) {
+    .sidebar {
+        width: 200px !important;
+    }
+
+    .main-content {
+        margin-left: 200px !important;
+    }
+}
+
+/* =========================================
+   PACKING: PENDING ORDERS (MOBILE, NO SCROLL)
+   ========================================= */
+@media (max-width: 768px) {
+    /* Remove the outer dark/blue card on mobile (save space) */
+    #packing .pending-orders-card.dashboard-card {
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+    }
+
+    /* Hide "Pending Orders (Quotes)" header to save space */
+    #packing .pending-orders-card > div:first-child {
+        display: none !important;
+    }
+
+    /* No internal scrolling; let the page scroll naturally */
+    #pending-orders-list {
+        max-height: none !important;
+        overflow: visible !important;
+        overflow-x: hidden !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    /* Prevent the global table min-width from forcing horizontal scroll */
+    #pending-orders-list table,
+    #pending-orders-list .line-items-table {
+        min-width: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        background: transparent !important;
+        border-spacing: 0 !important;
+        overflow: visible !important;
+    }
+
+    /* Card layout: table -> stacked cards */
+    #pending-orders-list table,
+    #pending-orders-list thead,
+    #pending-orders-list tbody,
+    #pending-orders-list tr,
+    #pending-orders-list th,
+    #pending-orders-list td {
+        display: block !important;
+    }
+
+    #pending-orders-list thead {
+        display: none !important;
+    }
+
+    #pending-orders-list tr {
+        width: 100% !important;
+        max-width: 100% !important;
+        background: #ffffff !important;
+        border: 1px solid #e5e7eb !important;
+        border-radius: 8px !important;
+        padding: 6px !important;
+        margin: 0 0 6px 0 !important;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06) !important;
+        overflow: hidden !important;
+    }
+
+    /* Compact label/value rows (no big gaps, no overlap) */
+    #pending-orders-list td {
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+        margin: 0 !important;
+        padding: 1px 0 !important;
+        border: none !important;
+        display: block !important;
+        font-size: 13px !important;
+        line-height: 1.25 !important;
+        overflow-wrap: anywhere !important;
+        word-break: break-word !important;
+    }
+
+    #pending-orders-list td::before {
+        content: attr(data-label) ": " !important;
+        display: inline !important;
+        position: static !important;
+        font-weight: 700 !important;
+        color: #111827 !important;
+        text-transform: none !important;
+        letter-spacing: 0 !important;
+        font-size: 12px !important;
+        line-height: 1.25 !important;
+        white-space: nowrap !important;
+        width: auto !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        flex: none !important;
+    }
+
+    #pending-orders-list .cell-value {
+        min-width: 0 !important;
+        display: inline !important;
+        width: auto !important;
+        white-space: normal !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    /* Undo packing.css special-case blocks that add gaps/overflow */
+    #pending-orders-list td[data-label="Customer"] {
+        background: transparent !important;
+        margin: 0 !important;
+        padding: 1px 0 !important;
+        border-radius: 0 !important;
+        justify-content: flex-start !important;
+        text-align: left !important;
+    }
+
+    #pending-orders-list td[data-label="Customer"] .cell-value {
+        font-weight: 800 !important;
+    }
+
+    #pending-orders-list td[data-label="Remarks"] {
+        display: flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+        padding: 1px 0 !important;
+    }
+
+    #pending-orders-list td[data-label="Remarks"] input {
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+        width: 100% !important;
+        height: 28px !important;
+        padding: 4px 6px !important;
+        font-size: 13px !important;
+        border-radius: 6px !important;
+        box-shadow: none !important;
+    }
+
+    #pending-orders-list td[data-label="Done"] {
+        display: block !important;
+        padding-top: 6px !important;
+        margin-top: 6px !important;
+        border-top: 1px solid #f3f4f6 !important;
+    }
+
+    #pending-orders-list td[data-label="Done"]::before {
+        content: none !important;
+    }
+
+    #pending-orders-list td[data-label="Done"] button {
+        width: 100% !important;
+        height: 36px !important;
+        padding: 0 12px !important;
+        font-size: 14px !important;
+        font-weight: 700 !important;
+    }
+}

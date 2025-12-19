@@ -1,0 +1,3301 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Factory Book - Complete Accounting</title>
+
+    <!-- Premium Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- Firebase SDK -->
+
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-database-compat.js"></script>
+
+    <link rel="stylesheet" href="css/login.css">
+    <link rel="stylesheet" href="css/sales.css">
+    <link rel="stylesheet" href="css/purchase.css">
+    <link rel="stylesheet" href="css/quotes.css">
+    <link rel="stylesheet" href="css/packing.css?v=7">
+    <link rel="stylesheet" href="css/factory.css">
+    <link rel="stylesheet" href="css/inventory.css">
+    <link rel="stylesheet" href="css/production.css">
+
+    <!-- APPLE DESIGN SYSTEM OVERRIDE -->
+    <link rel="stylesheet" href="css/theme.css?v=8">
+
+    <!-- Core Application Logic -->
+    <script src="js/firebase_config_prod.js"></script>
+    <!-- Core Application Logic -->
+    <script src="js/constants.js"></script>
+    <script src="js/core.js"></script>
+    <script src="js/schema_validation.js"></script>
+    <script src="js/auth.js"></script>
+
+    <!-- Domain Engines (Pure Logic) -->
+    <script src="js/domain/pricing_engine.js"></script>
+    <script src="js/domain/inventory_engine.js"></script>
+    <script src="js/domain/ledger_engine.js"></script>
+    <script src="js/invoices.js?v=strong_v2"></script>
+    <script src="js/users.js"></script>
+    <script src="js/realtime.js?v=8"></script>
+    <script src="js/app_init.js"></script>
+    <script src="js/sales.js?v=strong_v2"></script>
+    <script src="js/purchase.js?v=strong_v2"></script>
+    <script src="js/production.js"></script>
+    <script src="js/inventory.js"></script>
+    <script src="js/packing.js"></script>
+    <script src="js/quotes.js?v=strong_v2"></script>
+    <script src="js/masters.js?v=strong_v2"></script>
+    <script src="js/reports.js?v=8"></script>
+    <script src="js/dashboard.js?v=9"></script>
+    <script src="js/login.js"></script>
+
+
+    <!-- Chart.js for graphs -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+</head>
+
+<body>
+    <!-- Mobile Menu Toggle Button -->
+    <button class="mobile-menu-toggle" id="mobileMenuToggle">☰</button>
+
+    <!-- Mobile Overlay -->
+    <div class="mobile-overlay" id="mobileOverlay"></div>
+
+    <div class="connection-status disconnected" id="connectionStatus">🔴 Offline</div>
+    <!-- Pending sync badge removed (offline queue disabled) -->
+
+
+    <div id="loginOverlay">
+        <div class="login-card">
+            <h2>Factory Login</h2>
+            <div class="login-form-group">
+                <label>Username</label>
+                <input type="text" id="loginUsername" placeholder="Enter username" autocomplete="username">
+            </div>
+            <div class="login-form-group">
+                <label>Password</label>
+                <input type="password" id="loginPassword" placeholder="Enter password" autocomplete="current-password">
+            </div>
+            <button class="login-btn">Login System</button>
+            <div id="loginError" class="login-error"></div>
+        </div>
+    </div>
+
+    <!-- Login Overlay -->
+
+    <div class="container">
+        <div class="sidebar" id="sidebar">
+            <h1>📦 Factory Book</h1>
+            <button class="tab-button active" data-tab-id="sales">📊
+                Sales</button>
+            <button class="tab-button" data-tab-id="purchase">🛒
+                Purchase</button>
+            <button class="tab-button" data-tab-id="reports">📈
+                Reports</button>
+            <button class="tab-button" data-tab-id="ledger">📋 Ledger</button>
+            <button class="tab-button" data-tab-id="size-control">⚙️ Machine
+                Size Control</button>
+            <button class="tab-button" data-tab-id="dashboard">🧠
+                Dashboard</button>
+            <button class="tab-button" data-tab-id="production-entry">🏭
+                Production Entry</button>
+            <button class="tab-button" data-tab-id="production-new">🏭
+                PRODUCTION</button>
+            <button class="tab-button" data-tab-id="packing">📦
+                Packing</button>
+            <button class="tab-button" data-tab-id="masters">🔧
+                Masters</button>
+            <button class="tab-button" data-tab-id="inventory">📊
+                Inventory</button>
+            <!-- Backup tab removed -->
+            <button class="tab-button" data-tab-id="users">👥 Users &
+                Roles</button>
+            <div style="flex: 1;"></div>
+            <button class="perf-toggle" id="perfToggle" type="button" title="Reduce animations and heavy effects"
+                style="margin-top: 10px; margin-bottom: 10px;">⚡
+                Performance</button>
+            <button class="tab-button" style="margin-top: 20px;">🚪 Logout</button>
+        </div>
+
+        <div class="main-content">
+
+            <!-- USERS & ROLES TAB -->
+            <div id="users" class="tab-content">
+                <h2>👥 Users & Roles Management</h2>
+
+                <div class="subtabs">
+                    <button class="subtab-btn active">🛡️
+                        Roles</button>
+                    <button class="subtab-btn">👤 Users</button>
+                </div>
+
+                <!-- ROLES SUBTAB -->
+                <div id="users-roles" class="subtab-content active">
+                    <div class="dashboard-card">
+                        <h3>Manage Roles</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Select Role to Edit</label>
+                                <select id="roleSelect" onchange="loadRoleForEdit()">
+                                    <option value="">-- Create New Role --</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Role ID / Name</label>
+                                <input type="text" id="roleIdInput" placeholder="e.g. Foreman">
+                            </div>
+                            <div class="form-group">
+                                <label>Description</label>
+                                <input type="text" id="roleDescriptionInput"
+                                    placeholder="e.g. Can manage production only">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Allowed Tabs</label>
+                            <div id="roleAllowedTabs" class="checkbox-grid">
+                                <!-- Checkboxes injected by JS -->
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Allowed Machine Types (for Machine Size & Production Entry)</label>
+                            <div id="roleAllowedMachineTypes" class="checkbox-grid">
+                                <!-- Machine-type checkboxes injected by JS -->
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Capabilities / Permissions</label>
+                            <div id="roleCapabilities" class="checkbox-grid">
+                                <!-- Capability checkboxes injected by JS -->
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="button" class="btn btn-primary" id="saveRoleBtn">💾 Save Role</button>
+                            <button type="button" class="btn btn-danger" id="deleteRoleBtn">🗑️ Delete Role</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- USERS SUBTAB -->
+	                <div id="users-list" class="subtab-content">
+	                    <div class="dashboard-card">
+	                        <h3>Manage Users</h3>
+                        <div class="table-container">
+                            <table id="usersTable">
+                                <thead>
+                                    <tr>
+                                        <th>Username</th>
+                                        <th>Display Name</th>
+                                        <th>Role</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Users injected by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-card" style="margin-top: 20px;">
+                        <h3>Add / Edit User</h3>
+                        <input type="hidden" id="editUserId">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Username</label>
+                                <input type="text" id="editUserUsername" placeholder="username">
+                            </div>
+                            <div class="form-group">
+                                <label>Display Name</label>
+                                <input type="text" id="editUserDisplayName" placeholder="Full Name">
+                            </div>
+                            <div class="form-group">
+                                <label>Password</label>
+                                <input type="text" id="editUserPassword" placeholder="password">
+                            </div>
+                            <div class="form-group">
+                                <label>Role</label>
+                                <select id="editUserRole">
+                                    <!-- Roles injected by JS -->
+                                </select>
+                            </div>
+                            <div class="form-group"
+                                style="display: flex; align-items: center; gap: 10px; margin-top: 25px;">
+                                <input type="checkbox" id="editUserActive" checked>
+                                <label for="editUserActive" style="margin: 0;">Active User</label>
+                            </div>
+                        </div>
+	                        <div class="form-actions">
+	                            <button type="button" class="btn btn-primary" id="saveUserBtn">💾 Save User</button>
+	                            <button type="button" class="btn btn-secondary" id="cancelUserBtn">❌ Cancel</button>
+	                        </div>
+	                    </div>
+	                </div>
+
+	            </div>
+
+            <!-- SALES TAB -->
+            <div id="sales" class="tab-content active">
+                <h2>Sales Invoice</h2>
+
+                <div class="subtabs">
+                    <button class="subtab-btn active" onclick="switchSalesSubtab('sales-create', this)">Create
+                        Invoice</button>
+                    <button class="subtab-btn" onclick="switchSalesSubtab('sales-list', this)">View Invoices</button>
+                    <button class="subtab-btn" onclick="switchSalesSubtab('sales-quote-create', this)">Create
+                        Quote</button>
+                    <button class="subtab-btn" onclick="switchSalesSubtab('sales-quote-list', this)">View
+                        Quotes</button>
+                </div>
+
+                <div id="sales-create" class="subtab-content active">
+                    <form id="salesInvoiceForm" onsubmit="return false;">
+                        <input type="hidden" id="saleInvoiceIdEdit">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Invoice Date</label>
+                                <input type="date" id="saleDate" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Customer (Type to search)</label>
+                                <div class="autocomplete-wrapper">
+                                    <input type="text" id="saleCustomer" class="autocomplete-input"
+                                        placeholder="Start typing customer name..." autocomplete="off">
+                                    <div class="autocomplete-dropdown" id="saleCustomerList"></div>
+                                </div>
+                                <button type="button" onclick="openAddCustomerModal()"
+                                    style="width: auto; margin-top: 5px;">+ Add New Customer</button>
+                                <input type="hidden" id="saleCustomerId">
+                            </div>
+                        </div>
+
+                        <div class="section-title">Line Items</div>
+                        <table class="line-items-table">
+                            <thead>
+                                <tr>
+                                    <th>Size</th>
+                                    <th>Unit</th>
+
+                                    <th>Qty</th>
+                                    <th>Rate (₹)</th>
+                                    <th>Discount (%)</th>
+                                    <th>Line Tax (₹)</th>
+                                    <th>Total (₹)</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="saleLineItems">
+                            </tbody>
+                        </table>
+
+                        <button type="button" onclick="addSaleLine()" class="success">+ Add Line Item</button>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Additional Invoice Tax (₹) - Applied on top of line taxes</label>
+                                <input type="number" id="saleInvoiceTax" step="0.01" value="0" readonly>
+                            </div>
+                        </div>
+
+                        <div class="totals-box">
+                            <div class="total-item">
+                                <label>Subtotal:</label>
+                                <div class="amount currency">₹<span id="saleSubtotal">0</span></div>
+                            </div>
+                            <div class="total-item">
+                                <label>Line Taxes:</label>
+                                <div class="amount currency">₹<span id="saleTaxTotal">0</span></div>
+                            </div>
+                            <div class="total-item">
+                                <label>Invoice Tax (18% GST):</label>
+                                <div class="amount currency">₹<span id="saleInvoiceTaxDisplay">0</span></div>
+                            </div>
+                            <div class="total-item">
+                                <label>Grand Total:</label>
+                                <div class="amount currency">₹<span id="saleGrandTotal">0</span></div>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Notes (optional)</label>
+                                <textarea id="saleNotes" rows="2"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="button-group no-print">
+                            <button type="button" onclick="saveSalesInvoice()" class="success">💾 Save Invoice</button>
+                            <button type="button" onclick="clearSalesForm()">🔄 Clear Form</button>
+                            <button type="button" onclick="window.print()" class="success">🖨️ Print</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div id="sales-list" class="subtab-content">
+                    <h3>All Sales Invoices</h3>
+                    <div class="button-group no-print" style="margin:8px 0 12px 0; gap:8px;">
+                    </div>
+
+                    <!-- Bulk Actions for Sales Invoices -->
+                    <div class="bulk-actions">
+                        <input type="checkbox" id="selectAllSalesInvoices" onchange="toggleSelectAllSalesInvoices()">
+                        <label for="selectAllSalesInvoices">Select All</label>
+                        <select id="bulkActionSalesInvoices" style="margin-left: 10px;">
+                            <option value="">Bulk Actions</option>
+                            <option value="edit">Edit Selected</option>
+                            <option value="delete">Delete Selected</option>
+                        </select>
+                        <button type="button" onclick="applyBulkActionSalesInvoices()" class="success">Apply</button>
+                    </div>
+
+                    <!-- Search bar for Sales Invoices -->
+                    <div class="invoice-search">
+                        <input type="text" id="salesInvoiceSearch"
+                            placeholder="Search by party, item, amount or size..." style="margin: 12px 0; width: 100%;">
+                    </div>
+
+                    <table id="salesInvoiceTable">
+                        <thead>
+                            <tr>
+                                <th class="checkbox-column">Select</th>
+                                <th>Date</th>
+                                <th>Customer</th>
+                                <th>Amount (₹)</th>
+                                <th>Line Tax (₹)</th>
+                                <th>Invoice Tax (₹)</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Invoices will be populated here -->
+                            <tr id="salesTotalRow">
+                                <td colspan="3" style="text-align: right;">TOTAL:</td>
+                                <td id="salesTotalAmount" class="currency">₹0.00</td>
+                                <td id="salesTotalLineTax" class="currency">₹0.00</td>
+                                <td id="salesTotalInvoiceTax" class="currency">₹0.00</td>
+                                <td></td> <!-- Empty for actions -->
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div id="salesPaginationControls"></div>
+                </div>
+
+                <div id="sales-quote-create" class="subtab-content">
+                    <h3>Create Quote</h3>
+                    <form id="salesQuoteForm" onsubmit="return false;">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Date</label>
+                                <input type="date" id="quoteDate">
+                            </div>
+                            <div class="form-group">
+                                <label>Customer</label>
+                                <div class="autocomplete-wrapper">
+                                    <input type="text" id="quoteCustomer" class="autocomplete-input"
+                                        placeholder="Start typing customer name..." autocomplete="off">
+                                    <div class="autocomplete-dropdown" id="quoteCustomerList"></div>
+                                </div>
+                                <input type="hidden" id="quoteCustomerId">
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Stage</label>
+                                <select id="quoteStage" onchange="updateQuoteSizeOptions()">
+                                    <option value="Rolling">Rolling</option>
+                                    <option value="Plating">Plating</option>
+                                    <option value="Furnace">Hardening</option>
+                                    <option value="Tampering">Tampering</option>
+                                    <option value="Wire">Raw Wire</option>
+                                    <option value="Header">Header Output</option>
+                                    <option value="SDS">SDS Output</option>
+                                </select>
+                            </div>
+                            <div class="form-group" id="quoteSubtypeGroup" style="display:none;">
+                                <label>Subtype / Breakdown</label>
+                                <select id="quoteSubtype">
+                                    <option value="">Any / Mixed</option>
+                                    <option value="Soft">Soft</option>
+                                    <option value="Hardened">Hardened</option>
+                                    <option value="Tampered">Tampered</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Size (only from inventory)</label>
+                                <input type="text" id="quoteSizeInventory" list="quoteSizeInventoryList"
+                                    placeholder="Start typing size..." onchange="handleQuoteSizeInput(this.value)">
+                                <datalist id="quoteSizeInventoryList"></datalist>
+                            </div>
+                            <div class="form-group">
+                                <label>Unit</label>
+                                <select id="quoteUnit">
+                                    <option value="KG">KG</option>
+                                    <option value="PKT">PKT</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Bag factor / count (per PETI)</label>
+                                <input type="number" id="quoteBagFactor" min="1"
+                                    placeholder="How many KG/PKT in one PETI">
+                            </div>
+                            <div class="form-group">
+                                <label>PETI (to be sent)</label>
+                                <input type="number" id="quotePeti" min="1" placeholder="No. of PETI to send">
+                            </div>
+                            <div class="form-group">
+                                <label>Qty (from inventory)</label>
+                                <input type="number" id="quoteQty" min="1" placeholder="Bags from inventory">
+                            </div>
+                        </div>
+
+                        <div class="section-title">Line Items</div>
+                        <table class="line-items-table">
+                            <thead>
+                                <tr>
+                                    <th>Size</th>
+                                    <th>Unit</th>
+                                    <th>PETI</th>
+                                    <th>Stage</th>
+                                    <th>Bags Used</th>
+                                    <th>Total Qty</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="quoteLineItems">
+                            </tbody>
+                        </table>
+                        <button type="button" class="success" onclick="addQuoteLine()">+ Add Line</button>
+
+                        <div class="button-group no-print" style="margin-top:12px;">
+                            <button type="button" class="success" onclick="saveQuote()">💾 Save Quote</button>
+                            <button type="button" onclick="clearQuoteForm()">🔄 Clear</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div id="sales-quote-list" class="subtab-content">
+                    <h3>View Quotes</h3>
+                    <div class="invoice-search">
+                        <input type="text" id="quoteSearch" placeholder="Search quotes..."
+                            oninput="filterQuotes(this.value)">
+                    </div>
+                    <table id="quotesTable">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Customer</th>
+                                <th>Stage</th>
+                                <th>Size</th>
+                                <th>PETI</th>
+                                <th>Total Qty</th>
+                                <th>Bags Used</th>
+                                <th>Priority</th>
+                                <th>Status</th>
+                                <th>Remarks</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- PURCHASE TAB -->
+            <div id="purchase" class="tab-content">
+                <h2>Purchase Invoice</h2>
+
+                <div class="subtabs">
+                    <button class="subtab-btn active" onclick="switchPurchaseSubtab('purchase-create', this)">Create
+                        Invoice</button>
+                    <button class="subtab-btn" onclick="switchPurchaseSubtab('purchase-list', this)">View
+                        Invoices</button>
+                </div>
+
+                <div id="purchase-create" class="subtab-content active">
+                    <form id="purchaseInvoiceForm" onsubmit="return false;">
+                        <input type="hidden" id="purchaseInvoiceIdEdit">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Invoice Date</label>
+                                <input type="date" id="purchaseDate" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Supplier (Type to search)</label>
+                                <div class="autocomplete-wrapper">
+                                    <input type="text" id="purchaseSupplier" class="autocomplete-input"
+                                        placeholder="Start typing supplier name..." autocomplete="off">
+                                    <div class="autocomplete-dropdown" id="purchaseSupplierList"></div>
+                                </div>
+                                <button type="button" onclick="openAddSupplierModal()"
+                                    style="width: auto; margin-top: 5px;">+ Add New Supplier</button>
+                                <input type="hidden" id="purchaseSupplierId">
+                            </div>
+                        </div>
+
+                        <div class="section-title">Line Items</div>
+                        <table class="line-items-table">
+                            <thead>
+                                <tr>
+                                    <th>Category</th>
+                                    <th>Description</th>
+                                    <th>Size (Ready Screws)</th>
+                                    <th>Stage (Ready Screws)</th>
+                                    <th>Bags Received (Ready Screws)</th>
+                                    <th style="width: 120px;">Unit</th>
+                                    <th>Qty</th>
+                                    <th>Rate (₹)</th>
+                                    <th>Line Tax (₹)</th>
+                                    <th>Total (₹)</th>
+                                    <th style="width: 60px;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="purchaseLineItems">
+                            </tbody>
+                        </table>
+
+                        <button type="button" onclick="addPurchaseLine()" class="success">+ Add Line Item</button>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Additional Invoice Tax (₹) - Applied on top of line taxes</label>
+                                <input type="number" id="purchaseInvoiceTax" step="0.01" value="0">
+                            </div>
+                        </div>
+
+                        <div class="totals-box">
+                            <div class="total-item">
+                                <label>Subtotal:</label>
+                                <div class="amount currency">₹<span id="purchaseSubtotal">0</span></div>
+                            </div>
+                            <div class="total-item">
+                                <label>Line Taxes:</label>
+                                <div class="amount currency">₹<span id="purchaseTaxTotal">0</span></div>
+                            </div>
+                            <div class="total-item">
+                                <label>Invoice Tax:</label>
+                                <div class="amount currency">₹<span id="purchaseInvoiceTaxDisplay">0</span></div>
+                            </div>
+                            <div class="total-item">
+                                <label>Grand Total:</label>
+                                <div class="amount currency">₹<span id="purchaseGrandTotal">0</span></div>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Notes (optional)</label>
+                                <textarea id="purchaseNotes" rows="2"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="button-group no-print">
+                            <button type="button" onclick="savePurchaseInvoice()" class="success">💾 Save
+                                Invoice</button>
+                            <button type="button" onclick="clearPurchaseForm()">🔄 Clear Form</button>
+                            <button type="button" onclick="window.print()" class="success">🖨️ Print</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div id="purchase-list" class="subtab-content">
+                    <h3>All Purchase Invoices</h3>
+                    <div class="button-group no-print" style="margin:8px 0 12px 0; gap:8px;">
+                    </div>
+
+                    <!-- Bulk Actions for Purchase Invoices -->
+                    <div class="bulk-actions">
+                        <input type="checkbox" id="selectAllPurchaseInvoices"
+                            onchange="toggleSelectAllPurchaseInvoices()">
+                        <label for="selectAllPurchaseInvoices">Select All</label>
+                        <select id="bulkActionPurchaseInvoices" style="margin-left: 10px;">
+                            <option value="">Bulk Actions</option>
+                            <option value="edit">Edit Selected</option>
+                            <option value="delete">Delete Selected</option>
+                        </select>
+                        <button type="button" onclick="applyBulkActionPurchaseInvoices()" class="success">Apply</button>
+                    </div>
+
+                    <!-- Search bar for Purchase Invoices -->
+                    <div class="invoice-search">
+                        <input type="text" id="purchaseInvoiceSearch"
+                            placeholder="Search by party, item, amount or size..." style="margin: 12px 0; width: 100%;">
+                    </div>
+
+                    <div class="report-filters">
+                        <div class="form-group">
+                            <label>Filter by Category</label>
+                            <select id="purchaseCategoryFilter" onchange="filterPurchaseByCategory()">
+                                <option value="">All Categories</option>
+                                <option value="Maintenance">Maintenance</option>
+                                <option value="Machine Repair">Machine Repair</option>
+                                <option value="RAW MATERIALS">RAW MATERIALS</option>
+                                <option value="Other">Other</option>
+                                <option value="Wire">Wire</option>
+                                <option value="Ready Screws">Ready Screws</option>
+                                <option value="P E">P E</option>
+                                <option value="miscellaneous">miscellaneous</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="categoryTotalsSummary"></div>
+                    <table id="purchaseInvoiceTable">
+                        <thead>
+                            <tr>
+                                <th class="checkbox-column">Select</th>
+                                <th>Date</th>
+                                <th>Supplier</th>
+                                <th>Categories</th>
+                                <th>Amount (₹)</th>
+                                <th>Line Tax (₹)</th>
+                                <th>Invoice Tax (₹)</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Invoices will be populated here -->
+                            <tr id="purchaseTotalRow">
+                                <td colspan="4" style="text-align: right;">TOTAL:</td>
+                                <td id="purchaseTotalAmount" class="currency">₹0.00</td>
+                                <td id="purchaseTotalLineTax" class="currency">₹0.00</td>
+                                <td id="purchaseTotalInvoiceTax" class="currency">₹0.00</td>
+                                <td></td> <!-- Empty for actions -->
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div id="purchasePaginationControls"></div>
+                </div>
+            </div>
+
+            <!-- REPORTS TAB -->
+            <div id="reports" class="tab-content">
+                <h2>Reports</h2>
+
+                <div class="report-filters common-filters"
+                    style="background: #f0f9ff; border: 1px solid #bae6fd; padding: 15px; margin-bottom: 20px; border-radius: 8px; display: flex; align-items: flex-end; gap: 15px;">
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label style="font-weight: 600; color: #0369a1;">Common From Date</label>
+                        <input type="date" id="reportCommonFromDate" style="border-color: #7dd3fc;">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label style="font-weight: 600; color: #0369a1;">Common To Date</label>
+                        <input type="date" id="reportCommonToDate" style="border-color: #7dd3fc;">
+                    </div>
+                    <button type="button" onclick="generateAllReports()" class="primary"
+                        style="margin-bottom: 0; background-color: #0284c7;">📊 Generate All Reports</button>
+                </div>
+
+                <div class="subtabs">
+                    <button class="subtab-btn active" onclick="switchReportsSubtab('report-sizewise', this)">Size-wise
+                        Sales</button>
+                    <button class="subtab-btn" onclick="switchReportsSubtab('report-sizewise-purchase', this)">Size-wise
+                        Purchases</button>
+                    <button class="subtab-btn" onclick="switchReportsSubtab('report-customerwise', this)">Customer-wise
+                        Sales</button>
+                    <button class="subtab-btn" onclick="switchReportsSubtab('report-pl', this)">P&L Statement</button>
+                    <button class="subtab-btn" onclick="switchReportsSubtab('report-business-intel', this)">📊 Business
+                        Intelligence</button>
+
+                    <button class="subtab-btn" onclick="switchReportsSubtab('report-elaborate', this)">🧠
+                        Elaborate</button>
+                    <button class="subtab-btn" onclick="switchReportsSubtab('report-activity-logs', this)">🗂️
+                        Logs</button>
+                </div>
+
+                <div id="report-sizewise" class="subtab-content active">
+                    <h3>Size-wise Sales Report</h3>
+                    <div class="report-filters">
+                        <button type="button" onclick="exportReportCSV('sizewiseTable')">📥 Export CSV</button>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group" style="max-width: 260px;">
+                            <label>Search</label>
+                            <input type="text" id="sizewiseSalesSearch" placeholder="Filter by size / totals">
+                        </div>
+                    </div>
+                    <table id="sizewiseTable">
+                        <thead>
+                            <tr>
+                                <th>Size</th>
+                                <th>Total KG</th>
+                                <th>Total PKT</th>
+                                <th>Total Weight (in PKT, KG)</th>
+                                <th>Total Value (₹)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td style="text-align:right;">TOTAL:</td>
+                                <td id="sizewiseTotalKg">0.00</td>
+                                <td id="sizewiseTotalPkt">0.00</td>
+                                <td id="sizewiseTotalCalcWeight">0.00</td>
+                                <td id="sizewiseTotalValue" class="currency">₹0.00</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <div id="report-sizewise-purchase" class="subtab-content">
+                    <h3>Size-wise Purchases Report (UPDATED)</h3>
+                    <div class="report-filters">
+                        <select id="sizewisePurchaseCategoryFilter" onchange="applySizewisePurchaseFilter()"
+                            style="padding: 8px; border: 1px solid #ccc; border-radius: 4px; margin-right: 10px;">
+                            <option value="All">All Categories</option>
+                            <option value="Wire">Wire</option>
+                            <option value="Ready Screws">Ready Screws</option>
+                            <option value="Consumables">Consumables (Other)</option>
+                        </select>
+                        <input type="text" id="sizewisePurchaseSearch" placeholder="Search size..."
+                            oninput="applySizewisePurchaseFilter()"
+                            style="padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
+                        <button type="button" onclick="exportReportCSV('sizewisePurchaseTable')" class="success">📥
+                            Export
+                            CSV</button>
+                    </div>
+                    <table id="sizewisePurchaseTable">
+                        <thead>
+                            <tr>
+                                <th>Size</th>
+                                <th>Total KG</th>
+                                <th>Total PKT</th>
+                                <th>Total Value (₹)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td style="text-align:right;">TOTAL:</td>
+                                <td id="sizewisePurchaseTotalKg">0.00</td>
+                                <td id="sizewisePurchaseTotalPkt">0.00</td>
+                                <td id="sizewisePurchaseTotalValue" class="currency">₹0.00</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <div id="report-customerwise" class="subtab-content">
+                    <h3>Customer-wise Sales Report</h3>
+                    <div class="report-filters">
+                        <div class="form-group">
+                            <label>Filter by Customer (optional)</label>
+                            <input type="text" id="reportCustFilter" placeholder="Leave blank for all"
+                                oninput="generateCustomerwiseReport()">
+                        </div>
+                        <button type="button" onclick="exportReportCSV('customerwiseTable')">📥 Export CSV</button>
+                        <button type="button" onclick="exportReportCSV('customerwiseTable')">📥 Export CSV</button>
+                    </div>
+                    <table id="customerwiseTable">
+                        <thead>
+                            <tr>
+                                <th>Customer</th>
+                                <th>Total Sales (₹)</th>
+                                <th>Total KG</th>
+                                <th>Total PKT</th>
+                                <th>Top Sizes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="report-elaborate" class="subtab-content">
+                    <h3>Elaborate Stock Flow Report</h3>
+                    <p style="margin-bottom:8px;">See how every size is moving: factory production,
+                        vendor purchases, and on-hand stock for the selected window.</p>
+
+
+                    <button type="button" onclick="exportReportCSV('elaborateFactoryTable')">📤 Export
+                        Factory</button>
+                    <button type="button" onclick="exportReportCSV('elaboratePurchaseTable')">📤 Export
+                        Purchases</button>
+                    <button type="button" onclick="exportReportCSV('elaborateStockTable')">📤 Export Stock</button>
+
+                    <div class="elaborate-grid" style="display:grid; gap:18px;">
+                        <div class="dashboard-card">
+                            <h4>Factory Made (Production)</h4>
+                            <table id="elaborateFactoryTable">
+                                <thead>
+                                    <tr>
+                                        <th>Size</th>
+                                        <th>Total Bags</th>
+                                        <th>Stages</th>
+                                        <th>Machines</th>
+                                        <th>Last Produced</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="dashboard-card">
+                            <h4>Purchased Externally</h4>
+                            <table id="elaboratePurchaseTable">
+                                <thead>
+                                    <tr>
+                                        <th>Size</th>
+                                        <th>Total KG</th>
+                                        <th>Total PKT</th>
+                                        <th>Total Value (₹)</th>
+                                        <th>Suppliers</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="dashboard-card">
+                            <h4>Sizes Already In Stock</h4>
+                            <table id="elaborateStockTable">
+                                <thead>
+                                    <tr>
+                                        <th>Size</th>
+                                        <th>Raw Wire (KG)</th>
+                                        <th>Finished Goods (PKT)</th>
+                                        <th>Last Updated</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                </tbody>
+                            </table>
+                            <p style="font-size:12px; margin-top:8px;">Stock values represent the livesnapshot at the
+                                time
+                                of report creation.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="report-pl" class="subtab-content">
+                    <h3>Profit & Loss Statement</h3>
+
+                    <div class="subtabs" style="margin-bottom: 15px;">
+                        <button class="subtab-btn active" onclick="switchPLSubtab('pl-gross', this)">Gross P&L (Grand
+                            Total)</button>
+                        <button class="subtab-btn" onclick="switchPLSubtab('pl-tax', this)">Actual Cost vs Tax
+                            P&L</button>
+                        <button class="subtab-btn" onclick="switchPLSubtab('pl-gst', this)">GST</button>
+                        <button class="subtab-btn" onclick="switchPLSubtab('pl-masters', this)">Masters</button>
+                    </div>
+
+                    <div id="pl-gross" class="subtab-content active">
+                        <h4 style="margin-bottom: 15px;">Gross Profit & Loss (Including All Taxes)</h4>
+                        <div class="report-filters">
+                            <button type="button" onclick="exportReportCSV('plTable')" class="success">📥 Export
+                                CSV</button>
+                        </div>
+                        <table id="plTable">
+                            <thead>
+                                <tr>
+                                    <th>Particulars</th>
+                                    <th style="text-align: right;">Amount (₹)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td>Net Profit/Loss</td>
+                                    <td id="plNetResult" style="text-align: right;">₹0.00</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+
+                    <div id="pl-tax" class="subtab-content">
+                        <h4 style="margin-bottom: 15px;">Profit & Loss - Actual Cost vs Line Tax</h4>
+                        <div class="report-filters">
+                            <button type="button" onclick="exportReportCSV('plTaxTable')" class="success">📥
+                                Export
+                                CSV</button>
+                        </div>
+                        <table id="plTaxTable">
+                            <thead>
+                                <tr>
+                                    <th>Particulars</th>
+                                    <th style="text-align: right;">Amount (₹)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td>Net Profit/Loss (Actual Cost)</td>
+                                    <td id="plTaxNetResult" style="text-align: right;">₹0.00</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+
+                    <div id="pl-gst" class="subtab-content">
+                        <h4 style="margin-bottom: 15px;">GST Calculation</h4>
+                        <div class="report-filters">
+                            <button type="button" onclick="exportReportCSV('gstTable')" class="success">📥
+                                Export
+                                CSV</button>
+                        </div>
+                        <table id="gstTable">
+                            <thead>
+                                <tr>
+                                    <th>Particulars</th>
+                                    <th style="text-align: right;">Amount (₹)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td>Net GST Payable</td>
+                                    <td id="gstNetResult" style="text-align: right;">₹0.00</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+
+                    <div id="pl-masters" class="subtab-content">
+                        <h4 style="margin-bottom: 15px;">Masters Summary</h4>
+                        <div class="report-filters">
+                            <button type="button" onclick="exportReportCSV('mastersTable')" class="success">📥
+                                Export
+                                CSV</button>
+                        </div>
+                        <table id="mastersTable">
+                            <thead>
+                                <tr>
+                                    <th>Metric</th>
+                                    <th style="text-align: right;">Amount (₹)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="report-activity-logs" class="subtab-content">
+                    <h3>Action Logs</h3>
+                    <p style="margin-bottom:8px;">All key actions are captured with time, user and
+                        context for traceability.</p>
+                    <div class="report-filters">
+                        <div class="form-group">
+                            <label>From Date</label>
+                            <input type="date" id="logsFromDate">
+                        </div>
+                        <div class="form-group">
+                            <label>To Date</label>
+                            <input type="date" id="logsToDate">
+                        </div>
+                        <div class="form-group">
+                            <label>Search</label>
+                            <input type="text" id="logsSearch" placeholder="Search action, details or user..."
+                                oninput="generateActivityLogs(false)">
+                        </div>
+                        <div class="form-group" style="align-self:flex-end;">
+                            <label style="display:flex; align-items:center; gap:6px; font-size:13px;">
+                                <input type="checkbox" id="logsHideNavigation" checked
+                                    onchange="generateActivityLogs(false)">
+                                Hide tab/navigation events
+                            </label>
+                        </div>
+                        <button type="button" onclick="generateActivityLogs(true)">🔄 Refresh Logs</button>
+                        <button type="button" onclick="exportReportCSV('activityLogsTable')">📤 Export
+                            Logs</button>
+                    </div>
+                    <div class="report-filters" style="margin-top:10px; border:1px solid rgba(0,0,0,0.06); border-radius:12px; padding:10px;">
+                        <div class="form-group" style="min-width:220px;">
+                            <label>Delete logs before date</label>
+                            <input type="date" id="logsDeleteBeforeDate">
+                        </div>
+                        <button type="button" class="danger" id="deleteLogsBeforeBtn" onclick="deleteActivityLogsBeforeDate()">🗑️ Delete Logs</button>
+                        <div id="logsDeleteStatus" style="font-size:13px; color:#6b7280;"></div>
+                    </div>
+                    <table id="activityLogsTable">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Timestamp</th>
+                                <th>User</th>
+                                <th>Role</th>
+                                <th>Action</th>
+                                <th>Details</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- NEW BUSINESS INTELLIGENCE DASHBOARD -->
+                <div id="report-business-intel" class="subtab-content">
+                    <h3>Business Intelligence Dashboard</h3>
+
+
+
+                    <div class="godfather-grid">
+                        <div class="godfather-card">
+                            <h4>Total Wire Purchase (KG)</h4>
+                            <div class="metric" id="biTotalWirePurchaseKg">0.00</div>
+                            <div class="sub-metric">
+                                Sum of weight (KG) of all Wire line items in purchase invoices within the
+                                selected
+                                date
+                                range.
+                            </div>
+                        </div>
+
+                        <div class="godfather-card">
+                            <h4>Total Ready Screws Purchase (KG)</h4>
+                            <div class="metric" id="biTotalReadyScrewsPurchaseKg">0.00</div>
+                            <div class="sub-metric">
+                                Sum of weight (KG) of all Ready Screws line items in purchase invoices within
+                                the
+                                selected date range.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- LEDGER TAB -->
+            <div id="ledger" class="tab-content">
+                <h2>Ledger</h2>
+                <div class="report-filters">
+                    <div class="form-group" style="flex: 1; min-width: 250px;">
+                        <label>Select Party (Type to search)</label>
+                        <div class="autocomplete-wrapper">
+                            <input type="text" id="ledgerPartySearch" class="autocomplete-input"
+                                placeholder="Search customer or supplier..." autocomplete="off">
+                            <div class="autocomplete-dropdown" id="ledgerPartyList"></div>
+                        </div>
+                        <input type="hidden" id="ledgerPartyId">
+                        <input type="hidden" id="ledgerPartyType">
+                    </div>
+                </div>
+
+                <div id="ledgerViewSection" style="display:none;">
+                    <h3>Ledger for <span id="ledgerPartyName"></span></h3>
+                    <table id="ledgerTable">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Reference</th>
+                                <th>Type</th>
+                                <th>Debit (₹)</th>
+                                <th>Credit (₹)</th>
+                                <th>Balance (₹)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
+
+                    <div class="section-title">Manual Adjustment</div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Date</label>
+                            <input type="date" id="manualAdjDate">
+                        </div>
+                        <div class="form-group">
+                            <label>Debit (₹)</label>
+                            <input type="number" id="manualAdjDebit" step="0.01" value="0">
+                        </div>
+                        <div class="form-group">
+                            <label>Credit (₹)</label>
+                            <input type="number" id="manualAdjCredit" step="0.01" value="0">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Note</label>
+                            <input type="text" id="manualAdjNote" placeholder="Reason for adjustment">
+                        </div>
+                    </div>
+                    <div class="button-group no-print">
+                        <button type="button" onclick="saveManualAdjustment()" class="success">✓
+                            Save
+                            Adjustment</button>
+                    </div>
+
+                    <div class="dark-surface" style="margin-top: 30px;">
+                        <h3 style="margin-top: 0;">Net Balance: <span class="currency" id="netBalance">₹0</span>
+                        </h3>
+                        <small id="balanceNote"></small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Machine Size Control -->
+            <div id="size-control" class="tab-content dark-surface">
+                <h2>Machine Size Control & Status</h2>
+                <p>Set current size being produced and machine status. Changes apply immediately to
+                    production
+                    tracking.
+                </p>
+
+                <div class="inventory-toolbar" style="margin-top: 10px;">
+                    <div>
+                        <select id="machineFilterSelect" class="form-control" onchange="setMachineFilter(this.value)">
+                            <option value="All">All</option>
+                            <option value="Header">Header</option>
+                            <option value="SDS">SDS</option>
+                            <option value="Rolling">Rolling</option>
+                            <option value="Furnace">Furnace</option>
+                            <option value="Tampering">Tampering</option>
+                            <option value="Plating">Plating</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="dashboard-card" style="margin-top:16px;">
+                    <h3 style="margin-top:0;">Pending Size Change Requests</h3>
+                    <div id="size-control-change-requests" style="margin-top:12px;"></div>
+                </div>
+
+                <div id="size-control-grid" class="machine-grid">
+                    <!-- Machine cards will be populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Tab: Dashboard -->
+            <div id="dashboard" class="tab-content dark-surface">
+                <h2>Machine Dashboard</h2>
+                <p>Live visibility of every machine with shift-based totals. Use the controls below
+                    to request size
+                    changes for specific machines.</p>
+
+                <div class="inventory-toolbar" style="margin-top: 10px; flex-wrap: wrap; gap: 12px;">
+                    <div>
+                        <label style="display:block; font-size:0.85em; color:var(--text-secondary);">Machine
+                            Group</label>
+                        <select id="dashboardStageFilter" class="form-control"
+                            onchange="setDashboardStageFilter(this.value)">
+                            <option value="All">All</option>
+                            <option value="Header">Header</option>
+                            <option value="SDS">SDS</option>
+                            <option value="Rolling">Rolling</option>
+                            <option value="Furnace">Furnace</option>
+                            <option value="Tampering">Tampering</option>
+                            <option value="Plating">Plating</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="display:block; font-size:0.85em; color:var(--text-secondary);">Machine</label>
+                        <select id="dashboardMachineSelect" class="form-control">
+                            <option value="">Select Machine</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="display:block; font-size:0.85em; color:var(--text-secondary);">Target
+                            Size</label>
+                        <select id="dashboardSizeSelect" class="form-control">
+                            <option value="">Select Size</option>
+                        </select>
+                    </div>
+                    <div style="flex:1; min-width:200px;">
+                        <label style="display:block; font-size:0.85em; color:var(--text-secondary);">Notes
+                            (optional)</label>
+                        <input type="text" id="dashboardChangeNote" class="form-control"
+                            placeholder="Add quick note for team">
+                    </div>
+                    <div style="align-self:flex-end;">
+                        <button class="success" onclick="submitSizeChangeRequest()">Change</button>
+                    </div>
+                </div>
+
+                <div class="dashboard-card" style="margin-top: 16px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <h3 style="margin:0;">Pending Size Change Requests</h3>
+                        <small style="color:var(--text-secondary);">Appears here and in Machine Size
+                            Control
+                            tab</small>
+                    </div>
+                    <div id="dashboard-change-requests" style="margin-top:12px;"></div>
+                </div>
+
+                <div id="dashboard-grid" class="machine-grid" style="margin-top: 20px;">
+                    <!-- Dashboard machine cards -->
+                </div>
+            </div>
+
+            <!-- Tab: Production Entry -->
+            <div id="production-entry" class="tab-content dark-surface">
+                <h2>Production Entry</h2>
+                <p>Record production output from machines. Click on a machine to add bags.</p>
+
+                <div class="production-controls"
+                    style="margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <select id="productionFilterSelect" class="form-control"
+                            onchange="setProductionFilter(this.value)">
+                            <option value="All">All Machines</option>
+                            <option value="Header">Header</option>
+                            <option value="SDS">SDS</option>
+                            <option value="Rolling">Rolling</option>
+                            <option value="Furnace">Furnace</option>
+                            <option value="Tampering">Tampering</option>
+                            <option value="Plating">Plating</option>
+                        </select>
+                    </div>
+                    <div class="date-display" style="font-size: 1.2em; font-weight: bold; color: var(--color-primary);">
+                        Today: <span id="production-date"></span>
+                    </div>
+                </div>
+
+                <div id="production-entry-grid" class="machine-grid">
+                    <!-- Production cards will be populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- NEW PRODUCTION COPY TAB -->
+            <div id="production-new" class="tab-content dark-surface production-new">
+                <h2>PRODUCTION</h2>
+                <p>Record production output (New Tab). Click on a machine to add bags.</p>
+
+                <div class="production-controls"
+                    style="margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <select id="productionNewFilterSelect" class="form-control"
+                            onchange="setProductionNewFilter(this.value)">
+                            <option value="All">All Machines</option>
+                            <option value="Header">Header</option>
+                            <option value="SDS">SDS</option>
+                            <option value="Rolling">Rolling</option>
+                            <option value="Furnace">Furnace</option>
+                            <option value="Tampering">Tampering</option>
+                            <option value="Plating">Plating</option>
+                        </select>
+                    </div>
+                    <div class="date-display" style="font-size: 1.2em; font-weight: bold; color: var(--color-primary);">
+                        Today: <span id="production-new-date"></span>
+                    </div>
+                </div>
+
+                <div id="production-new-grid" class="machine-grid">
+                    <!-- Production cards will be populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Tab: Packing & Finished Goods -->
+            <div id="packing" class="tab-content">
+                <h2>Packing & Finished Goods</h2>
+                <p>Pack items into finished goods and manage finished inventory.</p>
+
+                <div id="packing-grid">
+                    <div class="packing-layout" style="display: flex; flex-direction: column; gap: 16px;">
+                        <div class="finished-goods-section">
+                            <div class="dashboard-card pending-orders-card">
+                                <div
+                                    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                                    <h3>Pending Orders (Quotes)</h3>
+                                </div>
+                                <div id="pending-orders-list" style="max-height: 500px; overflow-y: auto;">
+                                    <!-- Pending orders will be populated here -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="finished-goods-section">
+                            <div class="dashboard-card">
+                                <div
+                                    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                                    <h3>Packing Output (No Sales Impact)</h3>
+                                    <span class="badge badge-info" style="font-size: 1.2em;">Total:
+                                        <span id="packing-only-finished-goods-total">0</span> Bags</span>
+                                </div>
+
+                                <div id="packing-only-finished-goods-list" style="max-height: 500px; overflow-y: auto;">
+                                    <!-- Packing-only finished goods list will be populated here -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="packing-entry-section" style="margin-top: 8px;">
+                            <div class="dashboard-card">
+                                <h3>Quick Packing Entry</h3>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Stage</label>
+                                        <select id="packing-source-stage" onchange="updatePackingSizeOptions()">
+                                            <option value="Rolling">Rolling</option>
+                                            <option value="Plating">Plating</option>
+                                            <option value="Furnace">Hardening</option>
+                                            <option value="Tampering">Tampering</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Size (only from inventory)</label>
+                                        <div class="autocomplete-wrapper">
+                                            <input type="text" id="packing-size-search" placeholder="Search size..."
+                                                list="packingSizeStageOptions" autocomplete="off"
+                                                onchange="handlePackingSizeInput(this.value)">
+                                            <datalist id="packingSizeStageOptions"></datalist>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Unit</label>
+                                        <select id="packing-unit">
+                                            <option value="KG">KG</option>
+                                            <option value="PKT">PKT</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Bag factor / count (per PETI)</label>
+                                        <input type="number" id="packing-factor" min="1"
+                                            placeholder="How many KG/PKT in one PETI">
+                                    </div>
+                                </div>
+
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>PETI (to be made)</label>
+                                        <input type="number" id="packing-peti" min="1" placeholder="No. of PETI to add">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Qty (from inventory)</label>
+                                        <input type="number" id="packing-bags" min="1"
+                                            placeholder="Bags from inventory">
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label>Remarks</label>
+                                    <input type="text" id="packing-remarks" placeholder="Optional remarks">
+                                </div>
+
+                                <div class="button-group">
+                                    <button class="success" onclick="packItems()">📦 Move to
+                                        Finished Goods</button>
+                                    <button onclick="clearPackingForm()">Clear</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Inventory Tracking -->
+            <div id="inventory" class="tab-content dark-surface">
+                <div class="inventory-toolbar">
+                    <h2>Inventory Tracking</h2>
+                    <div class="inventory-search">
+                        <input type="text" id="inventory-search" placeholder="Search inventory by size..."
+                            oninput="filterInventoryBySize(this.value)">
+                        <button type="button" onclick="clearInventorySearch()">✕</button>
+                    </div>
+                </div>
+
+                <div id="inventory-search-info" class="inventory-search-info"></div>
+
+                <div id="inventory-grid" class="inventory-grid">
+                    <!-- Inventory stages will be populated by JavaScript -->
+                </div>
+
+                <hr style="margin: 24px 0; border: none; border-top: 1px solid #e5e7eb;">
+
+                <div class="inventory-toolbar">
+                    <div>
+                        <h2>Inventory</h2>
+                        <p>Real-time stock levels updated from sales and purchases.</p>
+                    </div>
+                    <div class="inventory-search">
+                        <input type="text" id="inventorySearchInput"
+                            placeholder="Search by item type (e.g., 'wire', 'screw', '2mm', etc.)">
+                        <button type="button" onclick="clearInventorySearch()">✕</button>
+                    </div>
+                </div>
+                <table id="inventoryTable">
+                    <thead>
+                        <tr>
+                            <th>Size/Item</th>
+                            <th>Raw Wire (KG)</th>
+                            <th>Finished Goods (PKT)</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- MASTERS TAB -->
+            <div id="masters" class="tab-content">
+                <h2>Masters</h2>
+
+                <div class="masters-search">
+                    <input type="search" id="mastersSearchInput"
+                        placeholder="Search masters (name, description, price...)" autocomplete="off"
+                        oninput="handleMastersSearchInput(this.value)">
+                </div>
+
+                <div class="subtabs">
+                    <button class="subtab-btn active"
+                        onclick="switchMastersSubtab('masters-customers', this)">Customers</button>
+                    <button class="subtab-btn"
+                        onclick="switchMastersSubtab('masters-suppliers', this)">Suppliers</button>
+                    <button class="subtab-btn" onclick="switchMastersSubtab('masters-sizes', this)">Screws</button>
+                    <button class="subtab-btn" onclick="switchMastersSubtab('masters-wire-sizes', this)">Wire
+                        Sizes</button>
+                    <button class="subtab-btn" onclick="switchMastersSubtab('masters-machines', this)">Machines</button>
+                </div>
+
+                <div id="masters-customers" class="subtab-content active">
+                    <h3>Customer Masters</h3>
+                    <div class="button-group">
+                        <button class="btn btn--primary" onclick="openAddCustomerModal()">➕ Add New
+                            Customer</button>
+                    </div>
+
+                    <div class="bulk-actions">
+                        <input type="checkbox" id="selectAllCustomers" onchange="toggleSelectAll('customers')">
+                        <label for="selectAllCustomers">Select All</label>
+                        <select id="bulkActionCustomers" style="margin-left: 10px;">
+                            <option value="">Bulk Actions</option>
+                            <option value="edit">Edit Selected</option>
+                            <option value="delete">Delete Selected</option>
+                        </select>
+                        <button type="button" onclick="applyBulkAction('customers')"
+                            class="btn btn--primary">Apply</button>
+                    </div>
+
+                    <table id="customersTable">
+                        <thead>
+                            <tr>
+                                <th class="checkbox-column">Select</th>
+                                <th>Name</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="masters-suppliers" class="subtab-content">
+                    <h3>Supplier Masters</h3>
+                    <div class="button-group">
+                        <button class="btn btn--primary" onclick="openAddSupplierModal()">➕ Add New
+                            Supplier</button>
+                    </div>
+
+                    <div class="bulk-actions">
+                        <input type="checkbox" id="selectAllSuppliers" onchange="toggleSelectAll('suppliers')">
+                        <label for="selectAllSuppliers">Select All</label>
+                        <select id="bulkActionSuppliers" style="margin-left: 10px;">
+                            <option value="">Bulk Actions</option>
+                            <option value="edit">Edit Selected</option>
+                            <option value="delete">Delete Selected</option>
+                        </select>
+                        <button type="button" onclick="applyBulkAction('suppliers')"
+                            class="btn btn--primary">Apply</button>
+                    </div>
+
+                    <table id="suppliersTable">
+                        <thead>
+                            <tr>
+                                <th class="checkbox-column">Select</th>
+                                <th>Name</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="masters-sizes" class="subtab-content">
+                    <h3>Size/Item Masters</h3>
+                    <div class="button-group">
+                        <div class="button-group">
+                            <button class="btn btn--primary" onclick="openAddSizeModal()">➕ Add New Size</button>
+                            <button class="btn" style="background-color: #ff9800; color: white;"
+                                onclick="mergeDuplicateSizes()">🧹 Clean Duplicates</button>
+                        </div>
+
+                        <div class="bulk-actions">
+                            <input type="checkbox" id="selectAllSizes" onchange="toggleSelectAll('sizes')">
+                            <label for="selectAllSizes">Select All</label>
+                            <select id="bulkActionSizes" style="margin-left: 10px;">
+                                <option value="">Bulk Actions</option>
+                                <option value="edit">Edit Selected</option>
+                                <option value="delete">Delete Selected</option>
+                            </select>
+                            <button type="button" onclick="applyBulkAction('sizes')"
+                                class="btn btn--primary">Apply</button>
+                        </div>
+
+                        <table id="sizesTable">
+                            <thead>
+                                <tr>
+                                    <th class="checkbox-column">Select</th>
+                                    <th>Code</th>
+                                    <th>Name</th>
+                                    <th>Description</th>
+                                    <th>Default Unit</th>
+                                    <th>Type</th>
+                                    <th>Price/KG</th>
+                                    <th>Price/PKT</th>
+                                    <th>Weight/Piece</th>
+                                    <th>Pieces/Pkt</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div id="masters-wire-sizes" class="subtab-content">
+                        <h3>Wire Size Masters</h3>
+
+                        <div class="button-group">
+                            <!-- Use a dedicated handler so we can set wire context -->
+                            <button class="btn btn--primary" onclick="openAddWireSizeModal()">➕ Add Wire
+                                Size</button>
+                        </div>
+
+                        <div class="bulk-actions">
+                            <input type="checkbox" id="selectAllWireSizes" onchange="toggleSelectAll('wireSizes')">
+                            <label for="selectAllWireSizes">Select All</label>
+                            <select id="bulkActionWireSizes" style="margin-left: 10px;">
+                                <option value="">Bulk Actions</option>
+                                <option value="edit">Edit Selected</option>
+                                <option value="delete">Delete Selected</option>
+                            </select>
+                            <button type="button" onclick="applyBulkAction('wireSizes')"
+                                class="btn btn--primary">Apply</button>
+                        </div>
+
+                        <table id="wireSizesTable">
+                            <thead>
+                                <tr>
+                                    <th class="checkbox-column">Select</th>
+                                    <th>Wire Name</th>
+                                    <th>Wire Size</th>
+                                    <th>Price per KG (₹)</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+
+                    <div id="masters-machines" class="subtab-content">
+                        <h3>Machine Masters</h3>
+                        <div class="button-group">
+                            <button class="btn btn--primary" onclick="openAddMachineModal()">➕ Add New
+                                Machine</button>
+                        </div>
+
+                        <div class="bulk-actions">
+                            <input type="checkbox" id="selectAllMachines" onchange="toggleSelectAll('machines')">
+                            <label for="selectAllMachines">Select All</label>
+                            <select id="bulkActionMachines" style="margin-left: 10px;">
+                                <option value="">Bulk Actions</option>
+                                <option value="edit">Edit Selected</option>
+                                <option value="delete">Delete Selected</option>
+                            </select>
+                            <button type="button" onclick="applyBulkAction('machines')"
+                                class="btn btn--primary">Apply</button>
+                        </div>
+
+                        <table id="machinesTable">
+                            <thead>
+                                <tr>
+                                    <th class="checkbox-column">Select</th>
+                                    <th>Machine Type</th>
+                                    <th>Display Name</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- BACKUP TAB -->
+                <!-- Backup Tab Removed -->
+                <div id="backup" class="tab-content">
+                </div>
+            </div>
+        </div>
+
+        <!-- MODALS -->
+
+        <!-- View Invoice Modal -->
+        <div id="viewInvoiceModal" class="modal">
+
+            <div class="modal-content">
+                <span class="modal-close" onclick="closeModal('viewInvoiceModal')">&times;</span>
+                <h3>Invoice Details</h3>
+                <div id="invoiceContent"></div>
+                <div class="button-group no-print" style="margin-top: 20px;">
+                    <button type="button" onclick="window.print()" class="success">🖨️ Print
+                        Invoice</button>
+                    <button type="button" onclick="closeModal('viewInvoiceModal')">Close</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- View Quote Modal -->
+        <div id="viewQuoteModal" class="modal">
+            <div class="modal-content">
+                <span class="modal-close" onclick="closeModal('viewQuoteModal')">&times;</span>
+                <h3>Quote Details</h3>
+                <div id="quoteContent"></div>
+                <div class="button-group no-print" style="margin-top: 20px;">
+                    <button type="button" onclick="closeModal('viewQuoteModal')">Close</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add/Edit Customer Modal -->
+        <div id="customerModal" class="modal">
+            <div class="modal-content">
+                <span class="modal-close" onclick="closeModal('customerModal')">&times;</span>
+                <h3>Add/Edit Customer</h3>
+                <form id="customerForm" onsubmit="saveCustomer(event); return false;">
+                    <input type="hidden" id="customerId">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Customer Name *</label>
+                            <input type="text" id="customerName" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="success">✓ Save Customer</button>
+                    <button type="button" onclick="closeModal('customerModal')">Cancel</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Add/Edit Supplier Modal -->
+        <div id="supplierModal" class="modal">
+            <div class="modal-content">
+                <span class="modal-close" onclick="closeModal('supplierModal')">&times;</span>
+                <h3>Add/Edit Supplier</h3>
+                <form id="supplierForm" onsubmit="saveSupplier(event); return false;">
+                    <input type="hidden" id="supplierId">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Supplier Name *</label>
+                            <input type="text" id="supplierName" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="success">✓ Save Supplier</button>
+                    <button type="button" onclick="closeModal('supplierModal')">Cancel</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Add/Edit Size Modal -->
+        <div id="sizeModal" class="modal">
+            <div class="modal-content">
+                <span class="modal-close" onclick="closeModal('sizeModal')">&times;</span>
+                <h3 id="sizeModalTitle">Add/Edit Size/Item</h3>
+                <form id="sizeForm" onsubmit="saveSize(event); return false;">
+                    <input type="hidden" id="sizeId">
+
+                    <!-- WIRE FIELDS -->
+                    <div class="form-row wire-field" style="display:none;">
+                        <div class="form-group">
+                            <label>Wire Name *</label>
+                            <input type="text" id="wireName" placeholder="e.g. MS Wire 4mm">
+                        </div>
+                        <div class="form-group">
+                            <label>Wire Size *</label>
+                            <input type="text" id="wireSize" placeholder="e.g. 4mm">
+                        </div>
+                    </div>
+
+                    <!-- SCREW FIELDS -->
+                    <div class="form-row screw-field">
+                        <div class="form-group">
+                            <label>Code *</label>
+                            <input type="text" id="sizeCode">
+                        </div>
+                        <div class="form-group">
+                            <label>Name *</label>
+                            <input type="text" id="sizeName">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Default Unit Type</label>
+                            <select id="sizeUnitType">
+                                <option value="KG">KG</option>
+                                <option value="PKT">PKT</option>
+                            </select>
+                        </div>
+                        <div class="form-group screw-field">
+                            <label>Description</label>
+                            <input type="text" id="sizeDesc">
+                        </div>
+                        <div class="form-group screw-field">
+                            <label>Type</label>
+                            <input type="text" id="sizeType" placeholder="Screw, etc.">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Price per KG (₹)</label>
+                            <input type="number" id="sizePriceKG" step="0.01" min="0">
+                        </div>
+                        <div class="form-group screw-field">
+                            <label>Price per PKT (₹)</label>
+                            <input type="number" id="sizePricePKT" step="0.01" min="0">
+                        </div>
+                    </div>
+
+                    <div class="form-row screw-field">
+                        <div class="form-group">
+                            <label>Weight per Piece (g)</label>
+                            <input type="number" id="sizeWeightPerPiece" step="0.001" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label>Pieces per Packet</label>
+                            <input type="number" id="sizePiecesPerPkt" step="1" min="0">
+                        </div>
+                    </div>
+
+                    <div class="form-row screw-field">
+                        <div class="form-group">
+                            <label>Raw Material (Wire)</label>
+                            <select id="sizeWireTypeId">
+                                <option value="">-- None --</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="success">✓ Save Size</button>
+                    <button type="button" onclick="closeModal('sizeModal')">Cancel</button>
+                </form>
+            </div>
+        </div>
+
+
+
+        <datalist id="sizeOptionsList"></datalist>
+
+        <div id="toast" aria-live="polite" aria-atomic="true"></div>
+
+        <script>
+            // Initialize App early to avoid ReferenceError
+            window.App = window.App || {};
+            App.db = App.db || {};
+
+            window.fetchCoreDataSnapshot = async function () {
+                try {
+                    // OPTIMIZATION: Only fetch masters to unblock startup.
+                    // Invoices are handled by realtime listeners or lazy loaded.
+                    const [customers, suppliers, sizes] = await Promise.all([
+                        fbGetAll('customers').catch(() => []),
+                        fbGetAll('suppliers').catch(() => []),
+                        fbGetAll('sizes').catch(() => [])
+                    ]);
+
+                    updateCaches(customers, 'customers');
+                    updateCaches(suppliers, 'suppliers');
+                    updateCaches(sizes, 'sizes');
+
+                    if (window.App && App.state) {
+                        updatePartyCaches(customers, suppliers);
+                        updateSizeCaches(sizes);
+                    }
+
+                    debouncedRefreshCustomersTable();
+                    debouncedRefreshSuppliersTable();
+                    debouncedRefreshSizesTable();
+                    debouncedRefreshWireSizesTable();
+
+                    // UI will update when realtime listeners fire
+                    debouncedRefreshSalesInvoiceList();
+                    debouncedRefreshPurchaseInvoiceList();
+                } catch (err) {
+                    if (window.App && App.ui && App.ui.reportIssue) {
+                        App.ui.reportIssue('Core data snapshot fetch failed', err, 'error');
+                    } else {
+                        console.error('Core data snapshot fetch failed', err);
+                    }
+                }
+            }
+
+            // Wire up search inputs to live filtering
+            function bindInvoiceSearchListeners() {
+                const salesSearchEl = document.getElementById('salesInvoiceSearch');
+                if (salesSearchEl) {
+                    salesSearchEl.addEventListener('input', () => {
+                        if (window.App && App.invoiceEngine && App.invoiceEngine.renderInvoiceTable) {
+                            App.invoiceEngine.renderInvoiceTable('sales');
+                        }
+                    });
+                }
+                const purchaseSearchEl = document.getElementById('purchaseInvoiceSearch');
+                if (purchaseSearchEl) {
+                    purchaseSearchEl.addEventListener('input', () => {
+                        if (window.App && App.invoiceEngine && App.invoiceEngine.renderInvoiceTable) {
+                            App.invoiceEngine.renderInvoiceTable('purchase');
+                        }
+                    });
+                }
+                const purchaseCategoryEl = document.getElementById('purchaseCategoryFilter');
+                if (purchaseCategoryEl) {
+                    purchaseCategoryEl.addEventListener('change', () => {
+                        if (window.App && App.invoiceEngine && App.invoiceEngine.renderInvoiceTable) {
+                            App.invoiceEngine.renderInvoiceTable('purchase');
+                        }
+                    });
+                }
+                const quoteStageEl = document.getElementById('quoteStage');
+                if (quoteStageEl) {
+                    quoteStageEl.addEventListener('change', () => {
+                        updateQuoteSizeOptions();
+                    });
+                }
+            }
+
+            function bindDedupePurchaseButton() {
+                const btn = document.getElementById('btnDedupePurchaseInvoices');
+                if (!btn) return;
+                btn.addEventListener('click', async () => {
+                    const ok = confirm('This will scan purchase invoices and remove exact duplicate copies from the database. One copy is kept and deletions are logged. Run now?');
+                    if (!ok) return;
+                    const originalText = btn.textContent;
+                    try {
+                        btn.disabled = true;
+                        btn.textContent = 'Cleaning duplicates...';
+                        if (window.App && App.db && App.db.dedupePurchaseInvoices) {
+                            await App.db.dedupePurchaseInvoices();
+                        }
+                    } catch (err) {
+                        console.error('Purchase invoice dedupe failed', err);
+                        alert('Error cleaning duplicate purchase invoices: ' + (err && err.message ? err.message : err));
+                    } finally {
+                        btn.disabled = false;
+                        btn.textContent = originalText;
+                    }
+                });
+            }
+
+            App.utils.markInvalid = function (element, message) {
+                if (!element) return;
+                element.classList.add('input-error');
+                if (message) {
+                    element.setAttribute('title', message);
+                    element.dataset.error = message;
+                }
+                element.setAttribute('aria-invalid', 'true');
+            };
+
+            App.utils.clearValidation = function (container) {
+                if (!container) return;
+                container.querySelectorAll('.input-error').forEach(el => {
+                    el.classList.remove('input-error');
+                    el.removeAttribute('aria-invalid');
+                    el.removeAttribute('data-error');
+                    el.removeAttribute('title');
+                });
+            };
+
+            function applyPerformanceMode(enabled) {
+                const body = document.body;
+                if (!body) return;
+                if (enabled) {
+                    body.classList.add('performance-mode');
+                } else {
+                    body.classList.remove('performance-mode');
+                }
+                const btn = document.getElementById('perfToggle');
+                if (btn) {
+                    btn.textContent = enabled ? '⚡ Performance: ON' : '⚡ Performance';
+                }
+                try { localStorage.setItem('factory_perf_mode', enabled ? '1' : '0'); } catch (e) { }
+            }
+
+            App.ui.requireOnline = function () {
+                if (!isConnected) {
+                    App.ui.showToast('Offline: connect to Firebase to save changes.', 'error');
+                    return false;
+                }
+                return true;
+            };
+
+            // hasPermission is now defined inside App namespace above - removed duplicate
+
+            function updateCaches(list, targetKey) {
+                if (!Array.isArray(list)) return;
+
+                if (targetKey === 'sizes') {
+                    updateSizeCaches(list);
+                    return;
+                }
+
+                App.state[targetKey] = list;
+                const map = {};
+                list.forEach(item => {
+                    if (!item || !item.id) return;
+                    map[item.id] = item;
+                });
+                if (targetKey === 'customers') {
+                    App.cache.customersById = map;
+                } else if (targetKey === 'suppliers') {
+                    App.cache.suppliersById = map;
+                }
+            }
+
+
+            // Real-time listeners for data updates
+
+            // DEBOUNCE TIMERS TO PREVENT DUPLICATE REFRESHES
+            let salesRefreshTimer = null;
+            let purchaseRefreshTimer = null;
+            let customersRefreshTimer = null;
+            let suppliersRefreshTimer = null;
+            let sizesRefreshTimer = null;
+            let wireSizesRefreshTimer = null;
+            let inventoryRefreshTimer = null;
+            let logsRefreshTimer = null;
+
+            let sizeModalContext = null; // null | 'wire'
+
+            function debouncedRefreshSalesInvoiceList() {
+                clearTimeout(salesRefreshTimer);
+                salesRefreshTimer = setTimeout(() => {
+                    // OPTIMIZATION: Direct render to avoid re-fetching all data
+                    if (window.App && App.invoiceEngine && App.invoiceEngine.renderInvoiceTable) {
+                        App.invoiceEngine.renderInvoiceTable('sales');
+                    }
+                }, 300);
+            }
+
+            function debouncedRefreshPurchaseInvoiceList() {
+                clearTimeout(purchaseRefreshTimer);
+                purchaseRefreshTimer = setTimeout(() => {
+                    // OPTIMIZATION: Direct render to avoid re-fetching all data
+                    if (window.App && App.invoiceEngine && App.invoiceEngine.renderInvoiceTable) {
+                        App.invoiceEngine.renderInvoiceTable('purchase');
+                    }
+                }, 300);
+            }
+
+            function debouncedRefreshCustomersTable() {
+                clearTimeout(customersRefreshTimer);
+                customersRefreshTimer = setTimeout(() => {
+                    refreshCustomersTable();
+                }, 300);
+            }
+
+            function debouncedRefreshSuppliersTable() {
+                clearTimeout(suppliersRefreshTimer);
+                suppliersRefreshTimer = setTimeout(() => {
+                    refreshSuppliersTable();
+                }, 300);
+            }
+
+            function debouncedRefreshSizesTable() {
+                clearTimeout(sizesRefreshTimer);
+                sizesRefreshTimer = setTimeout(() => {
+                    refreshSizesTable();
+                }, 300);
+            }
+
+            function debouncedRefreshWireSizesTable() {
+                clearTimeout(wireSizesRefreshTimer);
+                wireSizesRefreshTimer = setTimeout(() => {
+                    refreshWireSizesTable();
+                }, 300);
+            }
+
+            function refreshInventoryTable() {
+                // Delegate to the main inventory renderer
+                if (typeof renderInventoryTab === 'function') {
+                    renderInventoryTab();
+                }
+            }
+
+            function debouncedRefreshLogsTable() {
+                clearTimeout(logsRefreshTimer);
+                logsRefreshTimer = setTimeout(() => {
+                    activityLogsCache = [];
+                    if (document.getElementById('report-activity-logs')?.classList.contains('active')) {
+                        generateActivityLogs(true);
+                    }
+                }, 400);
+            }
+
+            // setupRealtimeListeners has been moved to js/realtime.js
+
+            // ========== Database Facade ==========
+            const INVOICE_PATH = { sales: 'salesInvoices', purchase: 'purchaseInvoices' };
+
+            // ==========================================
+            // BACKUP & RESTORE HELPERS
+            // ==========================================
+
+            async function fbUpdate(path, updates) {
+                await database.ref(path).update(updates);
+                markOnline();
+            }
+            /**          * Build a complete backup snapshot of all important data.          * This returns a plain JS object that will be JSON-stringified.          */
+            window.buildBackupObject = async function () {
+                const timestamp = new Date().toISOString();
+
+                // 1) Fetch masters and other core tables.
+                const [
+                    customers,
+                    suppliers,
+                    sizes,
+                    machines,
+                    appState,
+                    inventory,
+                    stockLevels,
+                    quotes,
+                    finishedGoods,
+                    salesRaw,
+                    purchaseRaw,
+                    productionEntries,
+                    packingEntries,
+                    activityLogs,
+                    ledgerEntries
+                ] = await Promise.all([
+                    fbGetAll('customers').catch(() => []),
+                    fbGetAll('suppliers').catch(() => []),
+                    fbGetAll('sizes').catch(() => []),
+                    fbGetAll('machines').catch(() => []),
+                    null, // appState (Removed shadow DB)
+                    database.ref('inventory').once('value').then(s => s.val() || {}).catch(e => { console.warn('Backup: inventory skip', e); return {}; }),
+                    fbGetAll('stockLevels').catch(() => []),
+                    fbGetAll('quotes').catch(() => []),
+                    database.ref('finishedGoods').once('value').then(s => s.val() || {}).catch(e => { console.warn('Backup: finishedGoods skip', e); return {}; }),
+                    fbGetAll('salesInvoices').catch(() => []),
+                    fbGetAll('purchaseInvoices').catch(() => []),
+                    fbGetAll('productionEntries').catch(() => []),
+                    fbGetAll('packingEntries').catch(() => []),
+                    fbGetAll('activityLogs').catch(() => []),
+                    fbGetAll('ledgerEntries').catch(() => [])
+                ]);
+
+                // 2) Normalize invoices so IDs + structure are canonical.
+                const salesInvoices = salesRaw
+                    .map(raw => normalizeInvoice(raw, 'sales', raw.id))
+                    .filter(Boolean);
+
+                const purchaseInvoices = purchaseRaw
+                    .map(raw => normalizeInvoice(raw, 'purchase', raw.id))
+                    .filter(Boolean);
+
+                // 3) Ensure every master / entry has a stable id (fallback to its id from fbGetAll).
+                function ensureIdArray(list) {
+                    return (Array.isArray(list) ? list : []).map(item => {
+                        const id = (item && item.id) ? String(item.id) : '';
+                        return { ...item, id: id || String(Date.now()) + '-' + Math.random().toString(36).slice(2, 7) };
+                    });
+                }
+
+                const backup = {
+                    meta: {
+                        backupVersion: 1,
+                        createdAt: timestamp,
+                        note: 'Factory app backup with canonical IDs preserved'
+                    },
+                    masters: {
+                        customers: ensureIdArray(customers),
+                        suppliers: ensureIdArray(suppliers),
+                        sizes: ensureIdArray(sizes),
+                        machines: ensureIdArray(machines)
+                    },
+                    core: {
+                        appState: appState || {},
+                        inventory: inventory || {},
+                        stockLevels: ensureIdArray(stockLevels)
+                    },
+                    documents: {
+                        quotes: ensureIdArray(quotes),
+                        finishedGoods: finishedGoods || null
+                    },
+                    invoices: {
+                        sales: salesInvoices,
+                        purchase: purchaseInvoices
+                    },
+                    operations: {
+                        productionEntries: ensureIdArray(productionEntries),
+                        packingEntries: ensureIdArray(packingEntries),
+                        activityLogs: ensureIdArray(activityLogs),
+                        ledgerEntries: ensureIdArray(ledgerEntries)
+                    }
+                };
+
+                return backup;
+            };
+
+
+
+
+            async function mergeDuplicateSizes() {
+                if (!confirm('⚠️ WARNING: This will merge duplicate sizes (same Name + Code) into one.\n\nIt will:\n1. Update all Invoices, Quotes, and Machines to use the Master ID.\n2. Merge Inventory quantities.\n3. DELETE the duplicate size records.\n\nHave you downloaded a backup?')) return;
+
+                App.ui.showToast('Starting Merge & Clean process... Do not close the tab.', 'info');
+
+                try {
+                    // 1. Fetch all necessary data directly as snapshots to get true keys
+                    const sizesSnap = await database.ref('sizes').once('value');
+                    const sizesList = [];
+                    sizesSnap.forEach(child => {
+                        const val = child.val();
+                        if (val) {
+                            // Ensure ID is present for logic, but keep key for deletion
+                            val.id = val.id || child.key;
+                            sizesList.push({ key: child.key, val: val });
+                        }
+                    });
+
+                    if (sizesList.length === 0) {
+                        App.ui.showToast('No sizes found to process.', 'warning');
+                        return;
+                    }
+
+                    const salesInvoices = await fbGetAll('salesInvoices') || [];
+                    const purchaseInvoices = await fbGetAll('purchaseInvoices') || [];
+                    const quotes = await fbGetAll('quotes') || [];
+                    const machines = await fbGetAll('machines') || [];
+
+                    // Fetch stock levels snapshot to get true keys
+                    const stockSnap = await database.ref('stockLevels').once('value');
+                    const stockList = [];
+                    stockSnap.forEach(child => {
+                        const val = child.val();
+                        if (val) {
+                            stockList.push({ key: child.key, val: val });
+                        }
+                    });
+
+                    // 2. Group Sizes
+                    const groups = {};
+                    sizesList.forEach(item => {
+                        const s = item.val;
+                        const key = `${(s.size_name || '').trim().toLowerCase()}|${(s.code || '').trim().toLowerCase()}`;
+                        if (!groups[key]) groups[key] = [];
+                        groups[key].push(item);
+                    });
+
+                    // 3. Identify Duplicates
+                    const duplicateGroups = Object.values(groups).filter(g => g.length > 1);
+                    if (duplicateGroups.length === 0) {
+                        App.ui.showToast('No duplicate sizes found!', 'success');
+                        return;
+                    }
+
+                    console.log(`Found ${duplicateGroups.length} groups of duplicates.`);
+                    let totalMerged = 0;
+                    let totalUpdatedRefs = 0;
+
+                    // 4. Process Each Group
+                    for (const group of duplicateGroups) {
+                        // Sort by ID to ensure deterministic master
+                        group.sort((a, b) => (a.val.id || '').localeCompare(b.val.id || ''));
+
+                        const masterItem = group[0];
+                        const duplicates = group.slice(1);
+                        const masterId = masterItem.val.id;
+
+                        console.log(`Merging into Master: ${masterItem.val.size_name} (${masterId})`);
+
+                        for (const dupItem of duplicates) {
+                            const dupId = dupItem.val.id;
+                            const dupKey = dupItem.key;
+
+                            // CRITICAL: Skip if ID is same as master (deduplicate list artifact)
+                            // But also check if KEYS are different. If keys are different but IDs same, we SHOULD merge/delete one.
+                            // If keys are same, it's the same record.
+                            if (dupKey === masterItem.key) continue;
+
+                            console.log(`  Processing Duplicate: ${dupId} (Key: ${dupKey})`);
+
+                            // A. Update References (using ID, as references store IDs)
+                            // Sales Invoices
+                            for (const inv of salesInvoices) {
+                                let dirty = false;
+                                (inv.lines || []).forEach(line => {
+                                    if (line.size_id === dupId) {
+                                        line.size_id = masterId;
+                                        dirty = true;
+                                    }
+                                });
+                                if (dirty) {
+                                    await fbPut('salesInvoices', inv.id, inv);
+                                    totalUpdatedRefs++;
+                                }
+                            }
+
+                            // Purchase Invoices
+                            for (const inv of purchaseInvoices) {
+                                let dirty = false;
+                                (inv.lines || []).forEach(line => {
+                                    if (line.size_id === dupId) {
+                                        line.size_id = masterId;
+                                        dirty = true;
+                                    }
+                                });
+                                if (dirty) {
+                                    await fbPut('purchaseInvoices', inv.id, inv);
+                                    totalUpdatedRefs++;
+                                }
+                            }
+
+                            // Quotes
+                            for (const q of quotes) {
+                                let dirty = false;
+                                (q.lines || []).forEach(line => {
+                                    if (line.size_id === dupId) {
+                                        line.size_id = masterId;
+                                        dirty = true;
+                                    }
+                                });
+                                if (dirty) {
+                                    await fbPut('quotes', q.id, q);
+                                    totalUpdatedRefs++;
+                                }
+                            }
+
+                            // Machines
+                            for (const m of machines) {
+                                if (m.current_size === dupId) {
+                                    m.current_size = masterId;
+                                    await fbPut('machines', m.id, m);
+                                    totalUpdatedRefs++;
+                                }
+                            }
+
+                            // B. Merge Inventory
+                            // Find stock entries by matching size_id in value
+                            const masterStockItem = stockList.find(s => s.val.size_id === masterId);
+                            const dupStockItem = stockList.find(s => s.val.size_id === dupId);
+
+                            if (dupStockItem) {
+                                let masterStockVal = masterStockItem ? masterStockItem.val : { size_id: masterId, raw_wire_qty: 0, finished_goods_qty: 0 };
+
+                                masterStockVal.raw_wire_qty = (parseFloat(masterStockVal.raw_wire_qty) || 0) + (parseFloat(dupStockItem.val.raw_wire_qty) || 0);
+                                masterStockVal.finished_goods_qty = (parseFloat(masterStockVal.finished_goods_qty) || 0) + (parseFloat(dupStockItem.val.finished_goods_qty) || 0);
+
+                                // Save Master Stock
+                                // If master stock didn't exist, create it using masterId as key (standard practice)
+                                // If it existed, use its existing key
+                                const masterStockKey = masterStockItem ? masterStockItem.key : masterId;
+                                await database.ref(`stockLevels/${masterStockKey}`).set(masterStockVal);
+
+                                // Update local list for next iteration
+                                if (masterStockItem) {
+                                    masterStockItem.val = masterStockVal;
+                                } else {
+                                    stockList.push({ key: masterStockKey, val: masterStockVal });
+                                }
+
+                                // Delete Duplicate Stock using TRUE KEY
+                                await database.ref(`stockLevels/${dupStockItem.key}`).remove();
+                                // Remove from local list
+                                const idx = stockList.indexOf(dupStockItem);
+                                if (idx > -1) stockList.splice(idx, 1);
+                            }
+
+                            // C. Delete Duplicate Size using TRUE KEY
+                            await database.ref(`sizes/${dupKey}`).remove();
+                            totalMerged++;
+                        }
+                    }
+
+                    // Reload sizes to reflect changes
+                    const newSizes = await fbGetAll('sizes');
+                    updateCaches(newSizes, 'sizes');
+
+                    App.ui.showToast(`Success! Merged ${totalMerged} duplicate sizes. Updated ${totalUpdatedRefs} references.`, 'success');
+
+                } catch (err) {
+                    console.error('Merge failed', err);
+                    App.ui.showToast('Merge process failed. Check console.', 'error');
+                }
+            }
+
+            function normalizeInvoice(raw, type, keyFromDb) {
+                if (!raw) return null;
+
+                const isPurchase = type === 'purchase';
+                const base = ModelFactory.createEmptyInvoice(type || '');
+
+                // --- ID + type ---
+                const id = isPurchase
+                    ? (raw.purchase_id || raw.purchaseId || raw.id || raw.invoice_id || keyFromDb)
+                    : (raw.invoice_id || raw.invoiceId || raw.id || keyFromDb);
+
+                base.id = String(id || '').trim();
+                base.type = type || (isPurchase ? 'purchase' : 'sales');
+
+                // --- Invoice number & date ---
+                base.number = String(
+                    raw.invoice_no ||
+                    raw.invoiceNumber ||
+                    raw.number ||
+                    raw.bill_no ||
+                    base.id
+                    || '').trim();
+
+                base.date = String(
+                    raw.date ||
+                    raw.invoice_date ||
+                    raw.bill_date ||
+                    ''
+                    || '').trim();
+
+                // --- Party Link ---
+                // "partyId" is the canonical link.
+                // "partyNameSnapshot" and "partyGstSnapshot" are historical records.
+                const partyId =
+                    raw.partyId ||
+                    raw.customer_id ||
+                    raw.customerId ||
+                    raw.supplier_id ||
+                    raw.supplierId ||
+                    '';
+
+                base.partyId = String(partyId || '').trim();
+
+                const pName =
+                    raw.partyNameSnapshot ||
+                    raw.customer_name ||
+                    raw.customerName ||
+                    raw.supplier_name ||
+                    raw.supplierName ||
+                    '';
+                base.partyNameSnapshot = String(pName || '').trim();
+
+                const pGst =
+                    raw.partyGstSnapshot ||
+                    raw.customer_gst ||
+                    raw.supplier_gst ||
+                    '';
+                base.partyGstSnapshot = String(pGst || '').trim();
+
+                // --- Items / lines ---
+                const rawLines = Array.isArray(raw.lines)
+                    ? raw.lines
+                    : (Array.isArray(raw.line_items) ? raw.line_items : []);
+
+                base.items = rawLines.map((ln, idx) => {
+                    const line = ModelFactory.createEmptyInvoiceLine();
+                    line.id = ln.id || `L${idx}`;
+                    line.sizeId = String(
+                        ln.sizeId ||
+                        ln.size_id ||
+                        ln.size ||
+                        ''
+                        || '').trim();
+                    line.description = String(
+                        ln.description ||
+                        ln.item_name ||
+                        ln.name ||
+                        ''
+                        || '').trim();
+                    line.hsn = String(ln.hsn || ln.hsn_code || '').trim();
+
+                    const qty = Number(ln.quantity ?? ln.qty ?? 0);
+                    const rate = Number(ln.rate ?? ln.price ?? 0);
+                    const amount = isNaN(qty * rate) ? 0 : qty * rate;
+
+                    line.quantity = isNaN(qty) ? 0 : qty;
+                    line.rate = isNaN(rate) ? 0 : rate;
+                    line.amount = amount;
+
+                    const tPercent = Number(ln.taxPercent ?? ln.tax_percent ?? ln.gst_rate ?? 0);
+                    line.taxPercent = isNaN(tPercent) ? 0 : tPercent;
+
+                    const tAmount = Number(ln.taxAmount ?? ln.tax_amount ?? 0);
+                    line.taxAmount = isNaN(tAmount) ? 0 : tAmount;
+
+                    const gross = Number(ln.totalWithTax ?? ln.gross_total ?? (amount + tAmount));
+                    line.totalWithTax = isNaN(gross) ? amount + (line.taxAmount || 0) : gross;
+
+                    line.unit = String(ln.unit || ln.uom || '').trim();
+                    line.remarks = String(ln.remarks || ln.note || '').trim();
+
+                    // Merge back so old code still sees original fields
+                    return { ...ln, ...line };
+                });
+
+                // --- Totals (canonical) ---
+                const subtotal = raw.invoice_subtotal ?? raw.subtotal ?? 0;
+                const lineTaxTotal = raw.invoice_line_tax_total ?? raw.line_tax_total ?? 0;
+                const additionalTax =
+                    raw.invoice_tax ??
+                    raw.invoiceTax ??
+                    raw.additional_tax ??
+                    raw.additionalTax ??
+                    0;
+                const grandTotal = raw.invoice_grand_total ?? raw.total ?? 0;
+
+                base.subtotal = Number(subtotal) || 0;
+                base.taxTotal = Number(lineTaxTotal) || 0;
+                base.additionalTax = Number(additionalTax) || 0;
+                base.grandTotal = Number(grandTotal) || 0;
+                base.roundOff = Number(raw.round_off ?? raw.roundOff ?? 0) || 0;
+
+                // Backfill missing invoice-level tax for legacy records
+                // Preferred method: compute from stored grand total when available.
+                // Fallback: legacy rule = 18% of subtotal.
+                if ((!base.additionalTax || base.additionalTax === 0) && Array.isArray(base.items) && base.items.length) {
+                    // If subtotal/line tax missing, compute from lines
+                    if (!base.subtotal || base.subtotal === 0) {
+                        base.subtotal = base.items.reduce((sum, l) => sum + (Number(l.amount || (Number(l.quantity || 0) * Number(l.rate || 0))) || 0), 0);
+                    }
+                    if (!base.taxTotal || base.taxTotal === 0) {
+                        base.taxTotal = base.items.reduce((sum, l) => sum + (Number(l.taxAmount || 0) || 0), 0);
+                    }
+
+                    const g = Number(base.grandTotal || 0);
+                    const ro = Number(base.roundOff || 0);
+                    if (g > 0 && base.subtotal >= 0) {
+                        const inferred = g - base.subtotal - base.taxTotal - ro;
+                        if (Number.isFinite(inferred) && inferred > 0) base.additionalTax = inferred;
+                    }
+                    if ((!base.additionalTax || base.additionalTax === 0) && base.subtotal > 0) {
+                        base.additionalTax = base.subtotal * 0.18;
+                    }
+                }
+
+                base.paymentMode = String(raw.paymentMode || raw.payment_mode || '').trim();
+                base.narration = String(raw.narration || raw.remarks || raw.note || '').trim();
+                base.createdAt = raw.createdAt || raw.created_at || 0;
+                base.updatedAt = raw.updatedAt || raw.updated_at || 0;
+                base.createdBy = String(raw.createdBy || raw.user || '').trim();
+                base.updatedBy = String(raw.updatedBy || '').trim();
+                base.isCancelled = !!(raw.isCancelled || raw.cancelled);
+
+                // --- Compatibility fields for existing code ---
+                const normalized = { ...raw, ...base };
+
+                if (isPurchase) {
+                    normalized.purchase_id = base.id;
+                    normalized.purchaseId = base.id;
+                    normalized.supplierId = base.partyId;
+                    normalized.supplier_id = base.partyId;
+                    normalized.supplier_name = base.partyNameSnapshot || raw.supplier_name || '';
+                } else {
+                    normalized.invoice_id = base.id;
+                    normalized.invoiceId = base.id;
+                    normalized.customerId = base.partyId;
+                    normalized.customer_id = base.partyId;
+                    normalized.customer_name = base.partyNameSnapshot || raw.customer_name || '';
+                }
+
+                normalized.lines = base.items;
+                normalized.invoice_subtotal = base.subtotal;
+                normalized.invoice_line_tax_total = base.taxTotal;
+                normalized.invoice_tax = base.additionalTax;
+                normalized.invoice_grand_total = base.grandTotal;
+
+                if (!normalized._key) normalized._key = keyFromDb || base.id;
+
+                return normalized;
+            }
+
+            async function safePut(path, key, payload) {
+                if (!App.ui.requireOnline()) throw new Error('Offline: cannot save data to Firebase');
+                return fbPut(path, key, payload);
+            }
+
+            async function safePush(path, payload) {
+                if (!App.ui.requireOnline()) throw new Error('Offline: cannot create data in Firebase');
+                return fbInsert(path, payload);
+            }
+
+            async function safeDelete(path, key) {
+                if (!App.ui.requireOnline()) throw new Error('Offline: cannot delete data in Firebase');
+                return fbDelete(path, key);
+            }
+
+            // ========== UI Helpers ==========
+            function getToday() {
+                const now = new Date();
+                const istDate = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }));
+                const year = istDate.getFullYear();
+                const month = String(istDate.getMonth() + 1).padStart(2, '0');
+                const day = String(istDate.getDate()).padStart(2, '0');
+                return `${year}-${month}-${day}`;
+            }
+
+            function getFirstDayOfMonth() {
+                const now = new Date();
+                const istDate = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }));
+                const year = istDate.getFullYear();
+                const month = String(istDate.getMonth() + 1).padStart(2, '0');
+                return `${year}-${month}-01`;
+            }
+
+            function openModal(id) {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.classList.add('active');
+                el.style.display = 'flex';
+            }
+
+            function closeModal(id) {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.classList.remove('active');
+                }
+                if (el && el.style) {
+                    el.style.display = 'none';
+                }
+            }
+
+            // ============================================
+            // MOBILE HELPER FUNCTIONS
+            // ============================================
+            function addDataLabelsToTable(tableId) {
+                // Add data-label attributes to table cells for mobile card layout
+                const table = document.getElementById(tableId);
+                if (!table) return;
+
+                const headers = Array.from(table.querySelectorAll('thead th')).map(th => th.textContent.trim());
+                const rows = table.querySelectorAll('tbody tr');
+
+                rows.forEach(row => {
+                    const cells = row.querySelectorAll('td');
+                    cells.forEach((cell, index) => {
+                        if (headers[index] && !cell.classList.contains('checkbox-column')) {
+                            cell.setAttribute('data-label', headers[index]);
+                        }
+                    });
+                });
+            }
+
+            // Mobile Menu Functions moved to js/app_init.js
+
+            // ============================================
+            // ORIGINAL TAB SWITCHING FUNCTION
+            // ============================================
+            function switchMainTab(tabId, btnElement) {
+                // Close mobile menu when switching tabs
+                closeMobileMenuOnTabClick();
+
+                // Permission Check
+                if (!canAccessTab(tabId)) {
+                    alert('⛔ Access Denied: You do not have permission to view this section.');
+                    return;
+                }
+
+                // Hide all tab contents
+                document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+                // Remove active class from all sidebar buttons
+                document.querySelectorAll('.sidebar .tab-button').forEach(el => el.classList.remove('active'));
+
+                // Show selected tab content
+                document.getElementById(tabId).classList.add('active');
+                // Add active class to clicked button
+                if (btnElement) {
+                    btnElement.classList.add('active');
+                } else {
+                    // If no button passed, try to find it
+                    const btn = document.querySelector(`.sidebar .tab-button[data-tab-id="${tabId}"]`);
+                    if (btn) btn.classList.add('active');
+                }
+
+                // Save state
+                localStorage.setItem('factoryLastTab', tabId);
+
+                // Specific logic for tabs
+                if (tabId === 'sales') {
+                    // Default subtab
+                    switchSalesSubtab('sales-create', document.querySelector('#sales .subtab-btn'));
+                } else if (tabId === 'purchase') {
+                    switchPurchaseSubtab('purchase-create', document.querySelector('#purchase .subtab-btn'));
+                } else if (tabId === 'reports') {
+                    // Refresh reports if needed
+                } else if (tabId === 'inventory') {
+                    renderInventoryTab();
+                } else if (tabId === 'users') {
+                    renderRolesTab(); // Default to roles or users
+                }
+            }
+
+            function switchSalesSubtab(id, btn) {
+                const parent = document.getElementById('sales');
+                parent.querySelectorAll('.subtab-content').forEach(s => s.classList.remove('active'));
+                parent.querySelectorAll('.subtab-btn').forEach(b => b.classList.remove('active'));
+                document.getElementById(id).classList.add('active');
+                btn.classList.add('active');
+            }
+
+            function switchPurchaseSubtab(id, btn) {
+                const parent = document.getElementById('purchase');
+                parent.querySelectorAll('.subtab-content').forEach(s => s.classList.remove('active'));
+                parent.querySelectorAll('.subtab-btn').forEach(b => b.classList.remove('active'));
+                document.getElementById(id).classList.add('active');
+                btn.classList.add('active');
+            }
+
+            function switchReportsSubtab(id, btn) {
+                const parent = document.getElementById('reports');
+                parent.querySelectorAll('.subtab-content').forEach(s => s.classList.remove('active'));
+                parent.querySelectorAll('.subtab-btn').forEach(b => b.classList.remove('active'));
+                document.getElementById(id).classList.add('active');
+                btn.classList.add('active');
+                if (id === 'report-elaborate') {
+                    generateElaborateReport();
+                } else if (id === 'report-activity-logs') {
+                    generateActivityLogs(false);
+                }
+            }
+
+            function switchMastersSubtab(id, btn) {
+                const parent = document.getElementById('masters');
+                parent.querySelectorAll('.subtab-content').forEach(s => s.classList.remove('active'));
+                parent.querySelectorAll('.subtab-btn').forEach(b => b.classList.remove('active'));
+                document.getElementById(id).classList.add('active');
+                btn.classList.add('active');
+            }
+
+            function switchPLSubtab(id, btn) {
+                const parent = document.getElementById('report-pl');
+                parent.querySelectorAll('.subtab-content').forEach(s => s.classList.remove('active'));
+                parent.querySelectorAll('.subtab-btn').forEach(b => b.classList.remove('active'));
+                document.getElementById(id).classList.add('active');
+                btn.classList.add('active');
+            }
+
+            // ========== CUSTOMER AUTOCOMPLETE ==========
+            document.getElementById('saleCustomer').addEventListener('input', async (e) => {
+                const search = e.target.value.toLowerCase();
+                const dropdown = document.getElementById('saleCustomerList');
+                if (!search) { dropdown.classList.remove('active'); return; }
+                const customers = await fbGetAll('customers');
+                const matches = customers.filter(c => c.display_name.toLowerCase().includes(search));
+                dropdown.innerHTML = '';
+                matches.forEach(cust => {
+                    const div = document.createElement('div');
+                    div.className = 'autocomplete-item';
+                    div.textContent = cust.display_name;
+                    div.onclick = () => {
+                        e.target.value = cust.display_name;
+                        document.getElementById('saleCustomerId').value = cust.id;
+                        dropdown.classList.remove('active');
+                    };
+                    dropdown.appendChild(div);
+                });
+                if (matches.length > 0) dropdown.classList.add('active');
+            });
+
+            // Quote customer autocomplete
+            document.getElementById('quoteCustomer').addEventListener('input', async (e) => {
+                const search = e.target.value.toLowerCase();
+                const dropdown = document.getElementById('quoteCustomerList');
+                if (!search) { dropdown.classList.remove('active'); return; }
+                const customers = await fbGetAll('customers');
+                const matches = customers.filter(c => (c.display_name || '').toLowerCase().includes(search));
+                dropdown.innerHTML = '';
+                matches.forEach(cust => {
+                    const div = document.createElement('div');
+                    div.className = 'autocomplete-item';
+                    div.textContent = cust.display_name;
+                    div.onclick = () => {
+                        e.target.value = cust.display_name;
+                        document.getElementById('quoteCustomerId').value = cust.id;
+                        dropdown.classList.remove('active');
+                    };
+                    dropdown.appendChild(div);
+                });
+                if (matches.length > 0) dropdown.classList.add('active');
+            });
+
+            // ========== SUPPLIER AUTOCOMPLETE ==========
+            document.getElementById('purchaseSupplier').addEventListener('input', async (e) => {
+                const search = e.target.value.toLowerCase();
+                const dropdown = document.getElementById('purchaseSupplierList');
+                if (!search) { dropdown.classList.remove('active'); return; }
+                const suppliers = await fbGetAll('suppliers');
+                const matches = suppliers.filter(s => s.supplier_name.toLowerCase().includes(search));
+                dropdown.innerHTML = '';
+                matches.forEach(supp => {
+                    const div = document.createElement('div');
+                    div.className = 'autocomplete-item';
+                    div.textContent = supp.supplier_name;
+                    div.onclick = () => {
+                        e.target.value = supp.supplier_name;
+                        document.getElementById('purchaseSupplierId').value = supp.id;
+                        dropdown.classList.remove('active');
+                    };
+                    dropdown.appendChild(div);
+                });
+                if (matches.length > 0) dropdown.classList.add('active');
+            });
+
+            // Close any open autocomplete dropdowns when clicking outside
+            document.addEventListener('click', (e) => {
+                const isAutocomplete = e.target.closest('.autocomplete-wrapper');
+                if (isAutocomplete) return;
+                document.querySelectorAll('.autocomplete-dropdown.active').forEach(dd => dd.classList.remove('active'));
+            });
+
+            // ========== LEDGER PARTY SEARCH ==========
+            document.getElementById('ledgerPartySearch').addEventListener('input', async (e) => {
+                const search = e.target.value.toLowerCase();
+                const dropdown = document.getElementById('ledgerPartyList');
+                if (!search) { dropdown.classList.remove('active'); return; }
+                const customers = await fbGetAll('customers');
+                const suppliers = await fbGetAll('suppliers');
+                const allParties = [...customers.map(c => ({ ...c, type: 'CUSTOMER' })), ...suppliers.map(s => ({ ...s, type: 'SUPPLIER' }))];
+                const matches = allParties.filter(p => (p.display_name || p.supplier_name).toLowerCase().includes(search));
+                dropdown.innerHTML = '';
+                matches.forEach(p => {
+                    const div = document.createElement('div');
+                    div.className = 'autocomplete-item';
+                    div.textContent = `${p.display_name || p.supplier_name} (${p.type})`;
+                    div.onclick = () => {
+                        e.target.value = p.display_name || p.supplier_name;
+                        document.getElementById('ledgerPartyId').value = p.id;
+                        document.getElementById('ledgerPartyType').value = p.type;
+                        document.getElementById('ledgerPartyName').textContent = p.display_name || p.supplier_name;
+                        dropdown.classList.remove('active');
+                        showLedgerForParty(p.id, p.type, p.display_name || p.supplier_name);
+                    };
+                    dropdown.appendChild(div);
+                });
+                if (matches.length > 0) dropdown.classList.add('active');
+            });
+
+            // ======== LEDGER VIEW & MANUAL ADJUSTMENT ========
+            async function showLedgerForParty(partyId, partyType, partyName) {
+                try {
+                    if (!partyId || !partyType) {
+                        App.ui.showToast('Select a customer or supplier first.', 'error');
+                        return;
+                    }
+                    const section = document.getElementById('ledgerViewSection');
+                    const tbody = document.querySelector('#ledgerTable tbody');
+                    const netBalanceEl = document.getElementById('netBalance');
+                    const balanceNoteEl = document.getElementById('balanceNote');
+                    if (!section || !tbody) return;
+
+                    const allLedgers = await fbGetAll('ledgerEntries');
+                    const entries = (allLedgers || []).filter(l => l.party_id === partyId && l.party_type === partyType);
+
+                    entries.sort((a, b) => {
+                        const da = a.date || '';
+                        const db = b.date || '';
+                        if (da < db) return -1;
+                        if (da > db) return 1;
+                        const ra = a.reference_id || '';
+                        const rb = b.reference_id || '';
+                        return ra.localeCompare(rb);
+                    });
+
+                    tbody.innerHTML = '';
+                    let running = 0;
+                    entries.forEach(entry => {
+                        const debit = Number(entry.debit) || 0;
+                        const credit = Number(entry.credit) || 0;
+                        running += (debit - credit);
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+            <td>${entry.date || ''}</td>
+            <td>${entry.reference_id || ''}</td>
+            <td>${entry.reference_type || ''}</td>
+            <td class="currency">${App.utils.formatCurrency ? App.utils.formatCurrency(debit) : debit.toFixed(2)}</td>
+            <td class="currency">${App.utils.formatCurrency ? App.utils.formatCurrency(credit) : credit.toFixed(2)}</td>
+            <td class="currency">${App.utils.formatCurrency ? App.utils.formatCurrency(running) : running.toFixed(2)}</td>
+            `;
+                        tbody.appendChild(tr);
+                    });
+
+                    if (netBalanceEl) {
+                        netBalanceEl.textContent = App.utils.formatCurrency ? App.utils.formatCurrency(running) : running.toFixed(2);
+                    }
+                    if (balanceNoteEl) {
+                        const name = partyName || 'this party';
+                        if (running > 0) balanceNoteEl.textContent = `${name} owes you this amount.`;
+                        else if (running < 0) balanceNoteEl.textContent = `You owe ${name} this amount.`;
+                        else balanceNoteEl.textContent = 'No net outstanding balance.';
+                    }
+                    section.style.display = 'block';
+                } catch (err) {
+                    console.error('Unable to load ledger entries', err);
+                    App.ui.showToast(err.message || 'Unable to load ledger entries', 'error');
+                }
+            }
+
+            async function saveManualAdjustment() {
+                const partyId = document.getElementById('ledgerPartyId')?.value;
+                const partyType = document.getElementById('ledgerPartyType')?.value;
+                const partyName = document.getElementById('ledgerPartyName')?.textContent || '';
+                if (!partyId || !partyType) {
+                    App.ui.showToast('Select a party before saving an adjustment.', 'error');
+                    return;
+                }
+                const date = document.getElementById('manualAdjDate')?.value || getToday();
+                const debitVal = Number(document.getElementById('manualAdjDebit')?.value) || 0;
+                const creditVal = Number(document.getElementById('manualAdjCredit')?.value) || 0;
+                const noteVal = (document.getElementById('manualAdjNote')?.value || '').trim() || 'Manual adjustment';
+
+                if (debitVal === 0 && creditVal === 0) {
+                    App.ui.showToast('Enter a debit or credit amount.', 'error');
+                    return;
+                }
+                if (debitVal !== 0 && creditVal !== 0) {
+                    App.ui.showToast('Use either debit or credit, not both.', 'error');
+                    return;
+                }
+
+                const entry = {
+                    date,
+                    party_type: partyType,
+                    party_id: partyId,
+                    reference_type: 'ADJUSTMENT',
+                    reference_id: 'ADJ-' + Date.now(),
+                    debit: debitVal,
+                    credit: creditVal,
+                    note: noteVal
+                };
+
+                try {
+                    await safePush('ledgerEntries', entry);
+                    App.ui.showToast('Manual adjustment saved.', 'success');
+                    const debitEl = document.getElementById('manualAdjDebit');
+                    const creditEl = document.getElementById('manualAdjCredit');
+                    const noteEl = document.getElementById('manualAdjNote');
+                    if (debitEl) debitEl.value = '0';
+                    if (creditEl) creditEl.value = '0';
+                    if (noteEl) noteEl.value = '';
+                    await showLedgerForParty(partyId, partyType, partyName);
+                } catch (err) {
+                    console.error('Error saving manual adjustment', err);
+                    App.ui.showToast(err.message || 'Unable to save adjustment', 'error');
+                }
+            }
+
+            // Close dropdowns on outside click
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('.autocomplete-wrapper')) {
+                    document.querySelectorAll('.autocomplete-dropdown').forEach(d => d.classList.remove('active'));
+                }
+            });
+
+
+
+            // ========== BULK ACTIONS FOR PURCHASE INVOICES ==========
+            function toggleSelectAllPurchaseInvoices() {
+                const selectAllCheckbox = document.getElementById('selectAllPurchaseInvoices');
+                const checkboxes = document.querySelectorAll('#purchaseInvoiceTable .purchaseInvoiceCheckbox');
+
+                checkboxes.forEach(checkbox => {
+                    checkbox.checked = selectAllCheckbox.checked;
+                });
+            }
+
+            function applyBulkActionPurchaseInvoices() {
+                const selectElement = document.getElementById('bulkActionPurchaseInvoices');
+                const action = selectElement.value;
+
+                if (!action) {
+                    alert('Please select a bulk action');
+                    return;
+                }
+
+                const checkboxes = document.querySelectorAll('#purchaseInvoiceTable .purchaseInvoiceCheckbox:checked');
+
+                if (checkboxes.length === 0) {
+                    alert('Please select at least one invoice');
+                    return;
+                }
+
+                const selectedIds = Array.from(checkboxes).map(checkbox => checkbox.dataset.id);
+
+                if (action === 'edit') {
+                    if (selectedIds.length > 1) {
+                        alert('Please select only one invoice to edit');
+                        return;
+                    }
+
+                    // Edit the first selected invoice
+                    editPurchaseInvoice(selectedIds[0]);
+                } else if (action === 'delete') {
+                    if (!confirm(`Are you sure you want to delete ${selectedIds.length} selected invoices?`)) {
+                        return;
+                    }
+
+                    // Delete all selected invoices
+                    selectedIds.forEach(id => {
+                        deletePurchaseInvoice(id);
+                    });
+
+                    // Reset the bulk action dropdown
+                    selectElement.value = '';
+
+                    // Uncheck select all checkbox
+                    document.getElementById('selectAllPurchaseInvoices').checked = false;
+                }
+            }
+
+            // ========== MASTERS LOGIC MOVED TO js/masters.js ==========
+
+
+
+
+            // ===== END PATCH =====
+
+            // ========== REPORTS LEVERAGE js/reports.js ==========
+
+
+            // ========== INVENTORY SEARCH ==========
+            document.getElementById('inventorySearchInput').addEventListener('input', function (e) {
+                const searchTerm = e.target.value.toLowerCase().trim();
+                const table = document.getElementById('inventoryTable');
+                const rows = table.getElementsByTagName('tbody')[0].getElementsByTagName('tr');
+
+                for (let row of rows) {
+                    const cells = row.getElementsByTagName('td');
+                    let match = false;
+
+                    // Check each cell in the row for the search term
+                    for (let cell of cells) {
+                        if (cell.textContent.toLowerCase().includes(searchTerm)) {
+                            match = true;
+                            break;
+                        }
+                    }
+
+                    // Show or hide the row based on match
+                    row.style.display = match ? '' : 'none';
+                }
+            });
+
+            function clearInventorySearch() {
+                document.getElementById('inventorySearchInput').value = '';
+                const table = document.getElementById('inventoryTable');
+                const rows = table.getElementsByTagName('tbody')[0].getElementsByTagName('tr');
+
+                for (let row of rows) {
+                    row.style.display = '';
+                }
+            }
+
+            // Auto-associate labels that are not wired to any form control
+            function autoAssociateLabels() {
+                const controlsSelector = 'input, select, textarea';
+                document.querySelectorAll('label').forEach((label, idx) => {
+                    if (label.htmlFor) return;
+                    if (label.querySelector(controlsSelector)) return; // nested control already associates
+                    const siblingControl = label.parentElement?.querySelector(controlsSelector) || label.nextElementSibling?.matches?.(controlsSelector) && label.nextElementSibling;
+                    if (siblingControl) {
+                        if (!siblingControl.id) siblingControl.id = `auto-field-${idx}`;
+                        label.htmlFor = siblingControl.id;
+                    }
+                });
+            }
+
+            // Initialize the app when the page loads
+            window.addEventListener('load', async function () {
+                // Start in logged-out state
+                document.body.classList.add('logged-out');
+
+                const forceLoggedOut = localStorage.getItem('factory_force_logged_out') === '1';
+                if (forceLoggedOut) {
+                    console.warn('factory_force_logged_out is set; skipping auto session restore');
+                    document.body.classList.remove('logged-in');
+                    document.body.classList.add('logged-out');
+                }
+
+                try {
+                    // Load auth data first so we can restore sessions
+                    await App.auth.loadAuthData();
+
+                    // 1. Try Restore Session
+                    const restored = forceLoggedOut ? false : await restoreSessionIfAny();
+
+                    if (restored) {
+                        // If restored, initialize app
+                        if (typeof initApp === 'function') await initApp();
+                        window.appInitialized = true;
+
+                        if (typeof initializeMachines === 'function') await initializeMachines();
+                        window.machinesInitialized = true;
+                    } else {
+                        // If not restored, stay in logged-out state (Login Overlay visible)
+                        // App init will happen inside handleLogin
+                    }
+
+
+                    const perfStored = localStorage.getItem('factory_perf_mode');
+                    const perfPref = perfStored === null ? true : perfStored === '1';
+                    applyPerformanceMode(perfPref);
+
+                } catch (err) {
+                    console.error('Error initializing core app:', err);
+                }
+
+
+                // Machine init is handled in the main flow now
+
+
+                updateQuoteSizeOptions();
+                refreshQuotesList();
+                renderPendingOrders();
+
+                const quoteDateEl = document.getElementById('quoteDate');
+                if (quoteDateEl && !quoteDateEl.value) {
+                    quoteDateEl.value = getToday();
+                }
+
+                autoAssociateLabels();
+                bindInvoiceSearchListeners();
+                bindDedupePurchaseButton();
+
+                // Bind Size-wise Report Search Listeners
+                const swSalesSearch = document.getElementById('sizewiseSalesSearch');
+                if (swSalesSearch) {
+                    swSalesSearch.addEventListener('input', applySizewiseSalesFilter);
+                }
+                const swPurchaseSearch = document.getElementById('sizewisePurchaseSearch');
+                if (swPurchaseSearch) {
+                    swPurchaseSearch.addEventListener('input', applySizewisePurchaseFilter);
+                }
+
+                // Bind Login Button
+                const loginBtn = document.querySelector('.login-btn');
+                if (loginBtn) {
+                    loginBtn.addEventListener('click', handleLogin);
+                }
+
+                // Bind Enter key on login inputs
+                const loginUserParams = ['loginUsername', 'loginPassword'];
+                loginUserParams.forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) {
+                        el.addEventListener('keypress', function (e) {
+                            if (e.key === 'Enter') handleLogin();
+                        });
+                    }
+                });
+            });
+
+            let machineFilter = localStorage.getItem('machineFilter') || 'All';
+            let productionFilter = localStorage.getItem('productionFilter') || 'All';
+
+            let dashboardStageFilter = localStorage.getItem('dashboardStageFilter') || 'All';
+            let quoteLines = [];
+            let editingQuoteId = null;
+            let cachedQuotes = [];
+            let cachedCustomers = [];
+
+            function updateSizeOptionsDatalist() {
+                const datalist = document.getElementById('sizeOptionsList');
+                const list = (App.state.sizes && App.state.sizes.list) ? App.state.sizes.list : [];
+                if (!datalist || !list.length) return;
+
+                const options = list.map(size => {
+                    // Use label if available, else construct it
+                    const label = size.label || size.size_name || size.code || size.id;
+                    const code = size.code || '';
+                    // Value is what is inserted into input. Text is what is shown in dropdown.
+                    // Browsers match against both.
+                    // We want the user to see "Name (Code)" and be able to search by either.
+                    // If we set value="Name", they insert Name.
+                    // If we set value="Name (Code)", they insert "Name (Code)".
+                    // Usually for size input, we want just the Name or a standard identifier.
+                    // But the app logic seems to handle labels.
+
+                    // Let's provide a clear value.
+                    return `<option value="${label}">${code ? `Code: ${code}` : ''}</option>`;
+                }).join('');
+                datalist.innerHTML = options;
+
+                const quoteDatalist = document.getElementById('quoteSizeOptions');
+                if (quoteDatalist) quoteDatalist.innerHTML = options;
+            }
+
+            // ==========================================
+            // MACHINE MANAGEMENT LOGIC
+            // ==========================================
+
+            function ensureDefaultInventoryStages() {
+                if (!App.state.inventory) App.state.inventory = {};
+                INVENTORY_STAGES.forEach(stage => {
+                    if (!App.state.inventory[stage]) {
+                        App.state.inventory[stage] = {};
+                    }
+                });
+            }
+
+
+
+
+
+            function getCurrentUserName() {
+                if (window.currentEmployee && window.currentEmployee.name) return window.currentEmployee.name;
+                if (window.currentUser && (window.currentUser.displayName || window.currentUser.name)) {
+                    return window.currentUser.displayName || window.currentUser.name;
+                }
+                if (window.loggedInEmployee && window.loggedInEmployee.name) return window.loggedInEmployee.name;
+                try {
+                    const stored = localStorage.getItem('factoryUserName');
+                    if (stored) return stored;
+                } catch (err) { }
+                return 'Admin';
+            }
+
+            function hasMeaningfulAppState() {
+                if (!App.state) return false;
+                const inventory = App.state.inventory || {};
+                const hasInventory = Object.values(inventory).some(stage => {
+                    if (!stage) return false;
+                    return Object.values(stage).some(val => typeof val === 'number' ? val !== 0 : true);
+                });
+                const hasTotals = App.state.machineDailyTotals && Object.values(App.state.machineDailyTotals).some(val => parseFloat(val) > 0);
+                const hasHistory = Array.isArray(App.state.productionHistory) && App.state.productionHistory.length > 0;
+                const hasFinishedGoods = App.state.finishedGoods && Object.keys(App.state.finishedGoods).length > 0;
+                return hasInventory || hasTotals || hasHistory || hasFinishedGoods;
+            }
+
+            function getCurrentShiftAnchorTimestamp() {
+                const now = new Date();
+                const anchor = new Date(now);
+                anchor.setHours(8, 30, 0, 0);
+                if (now < anchor) {
+                    anchor.setDate(anchor.getDate() - 1);
+                }
+                return anchor.getTime();
+            }
+
+            function ensureDailyTotalsReset() {
+                if (!App.state.machineDailyTotals) App.state.machineDailyTotals = {};
+                const currentAnchor = getCurrentShiftAnchorTimestamp();
+                const lastReset = parseInt(App.state.machineDailyResetAt || 0, 10);
+                if (!lastReset) {
+                    App.state.machineDailyResetAt = currentAnchor;
+                    if (isConnected && hasMeaningfulAppState()) {
+                        try {
+                            // FIX: Granular update for reset time
+                            database.ref('appState/machineDailyResetAt').set(currentAnchor);
+                        } catch (e) {
+                            console.warn('Unable to persist initial daily reset marker', e);
+                        }
+                    }
+                    return;
+                }
+                if (lastReset < currentAnchor) {
+                    Object.keys(App.state.machineDailyTotals).forEach(key => {
+                        App.state.machineDailyTotals[key] = 0;
+                    });
+                    App.state.machineDailyResetAt = currentAnchor;
+                    if (isConnected && hasMeaningfulAppState()) {
+                        try {
+                            // FIX: Granular update for reset time and totals
+                            const updates = {};
+                            updates['appState/machineDailyResetAt'] = currentAnchor;
+                            updates['appState/machineDailyTotals'] = App.state.machineDailyTotals;
+                            database.ref().update(updates);
+                        } catch (e) {
+                            console.warn('Unable to persist daily total reset', e);
+                        }
+                    }
+                }
+            }
+
+            // Ensure appState exists
+            // Ensure App.state exists (handled by core.js, but safe guard here)
+            if (typeof App.state === 'undefined') {
+                App.state = {
+                    machines: [],
+                    sizes: [],
+                    customers: [],
+                    suppliers: [],
+                    inventory: {},
+                    productionHistory: [],
+                    machineDailyTotals: {},
+                    machineDailyResetAt: null,
+                    finishedGoods: {},
+                    packingRemarks: {},
+                    sizeChangeRequests: [],
+                    activityLogs: []
+                };
+            } else {
+                if (!App.state.machines) App.state.machines = [];
+                if (!App.state.inventory) App.state.inventory = {};
+                if (!App.state.productionHistory) App.state.productionHistory = [];
+                if (!App.state.machineDailyTotals) App.state.machineDailyTotals = {};
+                if (typeof App.state.machineDailyResetAt === 'undefined') App.state.machineDailyResetAt = null;
+                if (!App.state.finishedGoods) App.state.finishedGoods = {};
+                if (!App.state.packingRemarks) App.state.packingRemarks = {};
+                if (!App.state.sizeChangeRequests) App.state.sizeChangeRequests = [];
+                if (!App.state.activityLogs) App.state.activityLogs = [];
+            }
+
+            // Initialize Machines from Firebase
+            async function initializeMachines() {
+                // No local storage loading.
+
+                try {
+                    if (!isConnected) {
+                        await waitForOnline(8000);
+                    }
+                } catch (err) {
+                    console.warn('Firebase connection check failed:', err);
+                }
+
+                if (isConnected) {
+                    try {
+                        // Fetch sizes first to ensure labels are ready
+                        const sizeList = await fbGetAll('sizes');
+                        updateSizeCaches(sizeList);
+
+                        const machines = await fbGetAll('machines');
+                        if (machines && machines.length > 0) {
+                            App.state.machines = machines;
+                            // console.log('Loaded machines from Firebase:', machines.length);
+                        } else {
+                            // Optional: Create defaults if completely empty
+                            console.log('No machines found in Firebase.');
+                        }
+                    } catch (err) {
+                        console.error('Error loading machines:', err);
+                    }
+                } else {
+                    console.warn('Offline: Cannot load machines from Firebase.');
+                }
+
+                setMachineFilter(machineFilter);
+                setProductionFilter(productionFilter);
+                renderMachinesTable();
+                updateQuoteSizeOptions();
+            }
+
+            // Dashboard and Machine Management logic have been moved to js/dashboard.js
+
+
+
+
+        </script>
+
+</body>
+
+</html>
